@@ -24,5 +24,9 @@
     "concurrently": "^10.0.6",
     "typescript": "^7.0.2",
     "wrangler": "^4.157.0"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.22",
+    "@neon/env": "^2.1.25"
   }
 }

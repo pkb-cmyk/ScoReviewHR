@@ -15,3 +15,4 @@ apps/hr-api/wrangler.jsonc
 apps/hr-jobs/wrangler.jsonc
 
 *.tsbuildinfo
+.env.local
