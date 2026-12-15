@@ -236,6 +236,7 @@ test("database: people load snapshots, adds, keeps HR admins, re-runs cleanly", 
     await admin.unsafe(`DROP SCHEMA ${schema} CASCADE`);
     await admin.end();
   }
+});
 
 test("wami branding: Wami colours and logo, product name kept, live palette untouched", () => {
   const cfg = loadInstanceConfig(ROOT, "wami");
