@@ -218,3 +218,32 @@ export async function dispatchCronTrigger(cron: string, sql: Sql): Promise<CronR
   }
   return results;
 }
+
+/** The four schedules, in the order a single hourly trigger runs them. */
+export const CONSOLIDATED_SCHEDULES = Object.freeze(["0 * * * *", "0 6 * * *", "0 8 * * *", "0 9 * * 1"]);
+
+/**
+ * Which schedules are due at `when` (UTC) when one hourly trigger stands in for all four. Used by client instances on an account that cannot
+ * spare four cron triggers (the Workers Free plan allows five per account).
+ */
+export function consolidatedSchedulesDue(when: Date): string[] {
+  const hour = when.getUTCHours();
+  const due = ["0 * * * *"];
+  if (hour === 6) due.push("0 6 * * *");
+  if (hour === 8) due.push("0 8 * * *");
+  if (hour === 9 && when.getUTCDay() === 1) due.push("0 9 * * 1");
+  return due;
+}
+
+/** Runs every schedule due at `when`, one after another, so a failure in one does not skip the rest. */
+export async function dispatchConsolidated(when: Date, sql: Sql): Promise<CronRunResult[]> {
+  const results: CronRunResult[] = [];
+  for (const cron of consolidatedSchedulesDue(when)) {
+    try {
+      results.push(...(await dispatchCronTrigger(cron, sql)));
+    } catch (err) {
+      console.error(`[hr-jobs] consolidated schedule ${cron} failed:`, err instanceof Error ? err.message : String(err));
+    }
+  }
+  return results;
+}

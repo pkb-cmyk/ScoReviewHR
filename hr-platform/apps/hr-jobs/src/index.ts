@@ -1,7 +1,7 @@
 import { WorkflowEntrypoint, WorkflowStep, WorkflowEvent } from "cloudflare:workers";
 import postgres from "postgres";
 import type { JobMessage } from "@hr-platform/shared";
-import { dispatchCronTrigger } from "./notification-cron";
+import { dispatchConsolidated, dispatchCronTrigger } from "./notification-cron";
 
 export interface Env {
   HYPERDRIVE: {
@@ -9,6 +9,8 @@ export interface Env {
   };
   SESSIONS: KVNamespace;
   REVIEW_WORKFLOW: Workflow;
+  /** "single": one hourly trigger runs all four schedules (client instances on the Workers Free plan). */
+  CRON_MODE?: string;
 }
 
 // 1. Durable Performance Review Workflow (Cloudflare Workflows)
@@ -102,7 +104,9 @@ export default {
   async scheduled(controller: ScheduledController, env: Env, ctx: ExecutionContext): Promise<void> {
     const sql = postgres(env.HYPERDRIVE.connectionString, { max: 2 });
     ctx.waitUntil(
-      dispatchCronTrigger(controller.cron, sql)
+      (env.CRON_MODE === "single"
+        ? dispatchConsolidated(new Date(controller.scheduledTime), sql)
+        : dispatchCronTrigger(controller.cron, sql))
         .then((res) => console.log(`[hr-jobs] Cron ${controller.cron} completed:`, JSON.stringify(res)))
         .finally(() => sql.end({ timeout: 2 }).catch(() => undefined))
     );
