@@ -21,7 +21,7 @@
     "test": "npm test --workspace=apps/hr-api"
   },
   "devDependencies": {
-    "concurrently": "^10.0.6",
+    "concurrently": "^10.1.0",
     "typescript": "^7.0.2",
     "wrangler": "^4.157.0"
   }
