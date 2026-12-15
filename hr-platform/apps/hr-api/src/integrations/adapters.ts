@@ -21,7 +21,7 @@ export interface IntegrationAdapter {
 }
 
 /** Worker secrets the platform itself uses. An integration must not reference them, so their presence cannot be probed. */
-export const RESERVED_SECRET_NAMES: readonly string[] = ["AUTH_JWT_SECRET"];
+export const RESERVED_SECRET_NAMES: readonly string[] = ["AUTH_JWT_SECRET", "MAIL_API_KEY"];
 
 const stub = (provider: IntegrationProvider): IntegrationAdapter => ({
   provider,

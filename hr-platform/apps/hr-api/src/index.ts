@@ -55,7 +55,8 @@ import { createPerformanceOrgRoutes } from "./performance-org-routes";
 import { createAssetsP13Routes } from "./assets-p13-routes";
 import { createNotificationEngineRoutes } from "./notification-engine-routes";
 import { isSerialViolation, normaliseSerial, recoveryTaskTitle } from "@hr-platform/shared";
-import type { MagicLinkDeps } from "./magic-link";
+import { LINK_TTL_SECONDS, type MagicLinkDeps } from "./magic-link";
+import { mailConfig, sendSignInEmail } from "./mailer";
 import { z } from "zod";
 import {
   canAmend,
@@ -116,6 +117,10 @@ export interface Env {
   // Local development only: "1" prints sign-in links to the worker log instead of emailing them.
   // Must never be set in a deployed environment, where the log is not a safe place for a credential.
   MAGIC_LINK_DEV_LOG?: string;
+  // Sign-in email (src/mailer.ts): "resend" or "postmark", the provider key (a secret) and a verified sender.
+  MAIL_PROVIDER?: string;
+  MAIL_API_KEY?: string;
+  MAIL_FROM?: string;
 }
 
 const app = new Hono<{
@@ -249,8 +254,10 @@ function magicLinkDeps(env: Env): MagicLinkDeps {
         console.log(`[dev] sign-in link for ${email}: ${link}`);
         return;
       }
-      // No mail provider is wired yet (open decision, docs/HANDOVER.md). Fail closed rather than log a credential.
-      throw new Error("no mail provider configured");
+      // Fail closed without a complete mail configuration rather than log a credential (src/mailer.ts).
+      const mail = mailConfig(env);
+      if (!mail) throw new Error("no mail provider configured");
+      await sendSignInEmail(mail, email, link, LINK_TTL_SECONDS);
     },
   };
 }

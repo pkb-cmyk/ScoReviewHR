@@ -15,3 +15,6 @@ apps/hr-api/wrangler.jsonc
 apps/hr-jobs/wrangler.jsonc
 
 *.tsbuildinfo
+
+# Generated per-instance Wrangler configs (scripts/client-instance/cli.mjs)
+apps/*/wrangler.instance.*.jsonc

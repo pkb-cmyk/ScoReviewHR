@@ -9,6 +9,15 @@ const distDir = path.join(openNextDir, "dist");
 const pagesDistDir = path.join(openNextDir, "pages-dist");
 const assetsDir = path.join(openNextDir, "assets");
 
+// Target Pages project. Defaults to staging; scripts/client-instance/cli.mjs sets it for a client instance.
+// This script never deploys the live site's project.
+const pagesProject = process.env.PAGES_PROJECT || "bscscoreview-staging";
+if (!/^[a-z0-9][a-z0-9-]{0,57}$/.test(pagesProject) || pagesProject === "bscscoreview") {
+  throw new Error(`refusing to deploy to Pages project "${pagesProject}"`);
+}
+const pagesBranch = process.env.PAGES_BRANCH || "main";
+if (!/^[A-Za-z0-9._/-]{1,100}$/.test(pagesBranch)) throw new Error(`invalid PAGES_BRANCH "${pagesBranch}"`);
+
 console.log("1. Bundling OpenNext worker via Wrangler dry-run...");
 execSync("npx wrangler deploy --dry-run --outdir=.open-next/bundled-worker", {
   cwd: appDir,
@@ -56,9 +65,9 @@ fs.writeFileSync(path.join(distDir, "_worker.js"), workerCode, "utf8");
 fs.rmSync(pagesDistDir, { recursive: true, force: true });
 fs.cpSync(distDir, pagesDistDir, { recursive: true });
 
-console.log("3. Deploying .open-next/dist to Cloudflare Pages project: bscscoreview-staging...");
+console.log(`3. Deploying .open-next/dist to Cloudflare Pages project: ${pagesProject}...`);
 execSync(
-  "npx wrangler pages deploy .open-next/dist --project-name=bscscoreview-staging --branch=main --commit-dirty=true",
+  `npx wrangler pages deploy .open-next/dist --project-name=${pagesProject} --branch=${pagesBranch} --commit-dirty=true`,
   {
     cwd: appDir,
     stdio: "inherit",

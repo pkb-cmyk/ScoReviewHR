@@ -10,6 +10,12 @@
   },
   "upload_source_maps": true,
 
+  // Sign-in email (src/mailer.ts). The key is a secret: `npx wrangler secret put MAIL_API_KEY`.
+  "vars": {
+    "MAIL_PROVIDER": "resend",
+    "MAIL_FROM": "ScoReview <signin@hr.example.com>"
+  },
+
   "hyperdrive": [
     {
       "binding": "HYPERDRIVE",

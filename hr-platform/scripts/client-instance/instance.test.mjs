@@ -1,0 +1,169 @@
+// Tests for scripts/client-instance/lib.mjs. The database tests run when TEST_DATABASE_URL points at an empty,
+// disposable PostgreSQL database (they create and drop their own schemas inside it).
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import {
+  LIVE_NAMES,
+  assertInstanceName,
+  bootstrapCompany,
+  frontendBuildEnv,
+  hyperdriveOrigin,
+  loadInstanceConfig,
+  migrateDatabase,
+  migrationFiles,
+  renderWranglerConfigs,
+  resourceNames,
+} from "./lib.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+
+test("instance names: reserved and malformed names are refused", () => {
+  for (const bad of ["", "live", "prod", "production", "Trial", "1trial", "t", "trial-", "a".repeat(21), "tri al"]) {
+    assert.throws(() => assertInstanceName(bad), undefined, bad);
+  }
+  assert.doesNotThrow(() => assertInstanceName("wami"));
+});
+
+test("every resource name carries the suffix and none is a live name", () => {
+  const n = resourceNames("wami");
+  for (const name of Object.values(n)) {
+    assert.ok(name.endsWith("-wami"), name);
+    assert.ok(!LIVE_NAMES.includes(name), name);
+  }
+});
+
+test("the wami config loads and points away from the live site", () => {
+  const cfg = loadInstanceConfig(ROOT, "wami");
+  assert.equal(cfg.pagesProject, "wami");
+  assert.notEqual(cfg.frontendDomain, "bscscoreview.com");
+  assert.notEqual(cfg.frontend.enabledModules, "all");
+});
+
+test("rendered Worker configs bind only the instance's own resources", () => {
+  const cfg = loadInstanceConfig(ROOT, "wami");
+  const { api, jobs } = renderWranglerConfigs("wami", cfg, { kvId: "kv123", hyperdriveId: "hd456" });
+  const text = JSON.stringify({ api, jobs });
+  for (const live of ["\"hr-api\"", "\"hr-jobs\"", "\"hr-jobs-queue\"", "\"scoreview-docs\"", "\"performance-review-workflow\""]) {
+    assert.ok(!text.includes(live), `live name ${live} in config`);
+  }
+  assert.equal(api.name, "hr-api-wami");
+  assert.equal(jobs.name, "hr-jobs-wami");
+  assert.equal(api.workflows[0].script_name, "hr-jobs-wami");
+  assert.equal(jobs.workflows[0].name, api.workflows[0].name);
+  assert.equal(api.queues.producers[0].queue, jobs.queues.consumers[0].queue);
+  assert.equal(jobs.queues.consumers[0].dead_letter_queue, "hr-jobs-dlq-wami");
+  assert.equal(api.vars.FRONTEND_URL, "https://wami.bscscoreview.com");
+  assert.equal(api.vars.MAIL_PROVIDER, "resend");
+  assert.equal(api.vars.MAGIC_LINK_DEV_LOG, undefined);
+  assert.deepEqual(api.routes, [{ pattern: "wami-api.bscscoreview.com", custom_domain: true }]);
+  assert.equal(jobs.triggers.crons.length, 4);
+  assert.throws(() => renderWranglerConfigs("wami", cfg, { kvId: "x" }));
+});
+
+test("frontend build variables point at the instance API and keep demo login off", () => {
+  const env = frontendBuildEnv(loadInstanceConfig(ROOT, "wami"));
+  assert.equal(env.NEXT_PUBLIC_API_URL, "https://wami-api.bscscoreview.com");
+  assert.equal(env.NEXT_PUBLIC_DEMO_LOGIN, "");
+});
+
+test("hyperdriveOrigin splits a Neon URL and refuses incomplete ones", () => {
+  assert.deepEqual(hyperdriveOrigin("postgresql://app%40x:p%2Fw@ep-x.eu-west-2.aws.neon.tech/neondb?sslmode=require"), {
+    scheme: "postgres",
+    host: "ep-x.eu-west-2.aws.neon.tech",
+    port: 5432,
+    database: "neondb",
+    user: "app@x",
+    password: "p/w",
+  });
+  assert.throws(() => hyperdriveOrigin("postgresql://user@host/db"));
+  assert.throws(() => hyperdriveOrigin("mysql://u:p@h/db"));
+});
+
+const DB = process.env.TEST_DATABASE_URL;
+
+test("database: fresh migrate, idempotent re-run, Senrab sample removed, bootstrap once", { skip: !DB && "TEST_DATABASE_URL not set" }, async () => {
+  const { default: postgres } = await import("postgres");
+  const admin = postgres(DB, { max: 1, onnotice: () => {} });
+  const schema = `instance_test_${Date.now()}`;
+  await admin.unsafe(`CREATE SCHEMA ${schema}`);
+  const sql = postgres(DB, { max: 1, onnotice: () => {}, connection: { search_path: schema } });
+  try {
+    const first = await migrateDatabase(sql, ROOT);
+    assert.equal(first.length, migrationFiles(ROOT).length);
+    assert.deepEqual(await migrateDatabase(sql, ROOT), []);
+    const [{ n }] = await sql`SELECT count(*)::int AS n FROM company WHERE id = 'COMP-SENRAB-GH'`;
+    assert.equal(n, 0);
+    const [{ e }] = await sql`SELECT count(*)::int AS e FROM employees`;
+    assert.equal(e, 0);
+
+    const input = { companyName: "Client Ltd", adminEmail: "HR@Client.example", adminFirstName: "Ama", adminLastName: "Mensah" };
+    const r = await bootstrapCompany(sql, input);
+    assert.equal(r.created, true);
+    const [admin1] = await sql`SELECT email, access_role, company_id FROM employees`;
+    assert.equal(admin1.email, "hr@client.example");
+    assert.equal(admin1.access_role, "hr_admin");
+    assert.equal((await bootstrapCompany(sql, input)).created, false, "same email twice adds nobody");
+    const second = await bootstrapCompany(sql, { ...input, adminEmail: "other@client.example" });
+    assert.equal(second.companyId, r.companyId, "a later admin joins the only company");
+    await assert.rejects(() => bootstrapCompany(sql, { ...input, adminEmail: "not-an-email" }));
+  } finally {
+    await sql.end();
+    await admin.unsafe(`DROP SCHEMA ${schema} CASCADE`);
+    await admin.end();
+  }
+});
+
+test("database: refuses a database that has ScoReview tables but no instance ledger", { skip: !DB && "TEST_DATABASE_URL not set" }, async () => {
+  const { default: postgres } = await import("postgres");
+  const admin = postgres(DB, { max: 1, onnotice: () => {} });
+  const schema = `instance_live_${Date.now()}`;
+  await admin.unsafe(`CREATE SCHEMA ${schema}; CREATE TABLE ${schema}.companies (id serial primary key)`);
+  const sql = postgres(DB, { max: 1, onnotice: () => {}, connection: { search_path: schema } });
+  try {
+    await assert.rejects(() => migrateDatabase(sql, ROOT), /may be the live database/);
+    const [{ t }] = await sql`SELECT count(*)::int AS t FROM information_schema.tables WHERE table_schema = ${schema}`;
+    assert.equal(t, 1, "nothing was created");
+  } finally {
+    await sql.end();
+    await admin.unsafe(`DROP SCHEMA ${schema} CASCADE`);
+    await admin.end();
+  }
+});
+
+test("database: adopting a copy keeps its data; keepSampleData keeps the Senrab sample", { skip: !DB && "TEST_DATABASE_URL not set" }, async () => {
+  const { default: postgres } = await import("postgres");
+  const admin = postgres(DB, { max: 1, onnotice: () => {} });
+  const copy = `instance_copy_${Date.now()}`;
+  const keep = `instance_keep_${Date.now()}`;
+  await admin.unsafe(`CREATE SCHEMA ${copy}; CREATE SCHEMA ${keep}`);
+  const a = postgres(DB, { max: 1, onnotice: () => {}, connection: { search_path: copy } });
+  const k = postgres(DB, { max: 1, onnotice: () => {}, connection: { search_path: keep } });
+  try {
+    // A copy made by hand: schema, migrations and data, but no ledger (what a Neon branch of live looks like).
+    await migrateDatabase(a, ROOT, () => {}, { keepSampleData: true });
+    await a.unsafe("DROP TABLE instance_migrations");
+    await a`INSERT INTO companies (name) VALUES ('Sample Co')`;
+    await a`INSERT INTO employees (company_id, first_name, last_name, email) SELECT id, 'Kofi', 'Boateng', 'kofi@sample.example' FROM companies`;
+    await assert.rejects(() => migrateDatabase(a, ROOT), /may be the live database/);
+    const applied = await migrateDatabase(a, ROOT, () => {}, { adoptCopy: true });
+    assert.equal(applied.length, migrationFiles(ROOT).length, "every migration re-applies cleanly");
+    const [{ people }] = await a`SELECT count(*)::int AS people FROM employees`;
+    assert.equal(people, 1, "data kept");
+    const [{ senrab }] = await a`SELECT count(*)::int AS senrab FROM company WHERE id = 'COMP-SENRAB-GH'`;
+    assert.equal(senrab, 1, "an adopted copy is never stripped");
+    assert.deepEqual(await migrateDatabase(a, ROOT), [], "after adoption it is a normal instance database");
+    const r = await bootstrapCompany(a, { companyName: "Client", adminEmail: "hr@client.example", adminFirstName: "Ama", adminLastName: "Owusu" });
+    assert.equal(r.created, true);
+
+    await migrateDatabase(k, ROOT, () => {}, { keepSampleData: true });
+    const [{ kept }] = await k`SELECT count(*)::int AS kept FROM company WHERE id = 'COMP-SENRAB-GH'`;
+    assert.equal(kept, 1);
+  } finally {
+    await a.end();
+    await k.end();
+    await admin.unsafe(`DROP SCHEMA ${copy} CASCADE; DROP SCHEMA ${keep} CASCADE`);
+    await admin.end();
+  }
+});
