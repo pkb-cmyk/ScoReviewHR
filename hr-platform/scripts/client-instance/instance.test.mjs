@@ -8,6 +8,8 @@ import {
   LIVE_NAMES,
   assertInstanceName,
   bootstrapCompany,
+  loadPeople,
+  loadPeopleFile,
   pagesRuntimePatch,
   frontendBuildEnv,
   hyperdriveOrigin,
@@ -196,4 +198,40 @@ test("Pages runtime: adds nodejs_compat to a dashboard-made project and leaves a
   assert.deepEqual(patch.deployment_configs.preview.compatibility_flags, ["nodejs_compat"]);
   const ok = { compatibility_date: "2026-12-01", compatibility_flags: ["nodejs_compat"] };
   assert.equal(pagesRuntimePatch({ deployment_configs: { production: ok, preview: ok } }), null);
+});
+
+test("wami people file: first-name emails at wamiagro.com, everyone reports to the CEO", () => {
+  const { people, replaceOthers } = loadPeopleFile(ROOT, "wami");
+  assert.equal(replaceOthers, true);
+  assert.deepEqual(people.map((p) => p.email), ["caleb@wamiagro.com", "jonah@wamiagro.com", "gordon@wamiagro.com", "portia@wamiagro.com"]);
+  assert.equal(people.find((p) => p.first === "Portia").access, "hr_admin");
+  assert.ok(people.filter((p) => p.first !== "Caleb").every((p) => p.manager === "Caleb Edwards"));
+});
+
+test("database: people load snapshots, adds, keeps HR admins, re-runs cleanly", { skip: !DB && "TEST_DATABASE_URL not set" }, async () => {
+  const { default: postgres } = await import("postgres");
+  const admin = postgres(DB, { max: 1, onnotice: () => {} });
+  const schema = `instance_people_${Date.now()}`;
+  await admin.unsafe(`CREATE SCHEMA ${schema}`);
+  const sql = postgres(DB, { max: 1, onnotice: () => {}, connection: { search_path: schema } });
+  try {
+    await migrateDatabase(sql, ROOT);
+    const b = await bootstrapCompany(sql, { companyName: "WamiAgro", adminEmail: "admin@client.example", adminFirstName: "Ama", adminLastName: "Admin" });
+    await sql`INSERT INTO employees (company_id, first_name, last_name, email) VALUES (${b.companyId}, 'Sample', 'Person', 'sample@client.example')`;
+    const list = loadPeopleFile(ROOT, "wami");
+    const r = await loadPeople(sql, list, "20261215120000");
+    assert.deepEqual(r, { snapshot: "people_snapshot_20261215120000", added: 4, updated: 0, deactivated: 1 });
+    const [{ snap }] = await sql`SELECT count(*)::int AS snap FROM people_snapshot_20261215120000_employees`;
+    assert.equal(snap, 2, "snapshot holds the people from before the load");
+    const active = await sql`SELECT email FROM employees WHERE is_active ORDER BY email`;
+    assert.deepEqual(active.map((e) => e.email), ["admin@client.example", "caleb@wamiagro.com", "gordon@wamiagro.com", "jonah@wamiagro.com", "portia@wamiagro.com"]);
+    const [{ lines }] = await sql`SELECT count(*)::int AS lines FROM reporting_lines rl JOIN employees m ON m.id = rl.manager_id WHERE m.email = 'caleb@wamiagro.com' AND rl.kind = 'solid'`;
+    assert.equal(lines, 3);
+    const again = await loadPeople(sql, list, "20261215120500");
+    assert.deepEqual([again.added, again.updated, again.deactivated], [0, 4, 0]);
+  } finally {
+    await sql.end();
+    await admin.unsafe(`DROP SCHEMA ${schema} CASCADE`);
+    await admin.end();
+  }
 });

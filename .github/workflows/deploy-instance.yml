@@ -16,7 +16,7 @@ on:
         required: true
         default: all
         type: choice
-        options: [all, deploy, migrate, provision, bootstrap]
+        options: [all, deploy, migrate, provision, bootstrap, people]
       adopt_copied_database:
         description: Only when DATABASE_URL is a copy (Neon branch) of an existing database. Type exactly - this is a copy made for this instance
         required: false

@@ -1,0 +1,11 @@
+{
+  "$comment": "WamiAgro leadership from wamiagro.com/about/team (15 Dec 2026). pkb chose first-name emails at wamiagro.com and that these replace the sample people; HR admin accounts stay active. Load with the Action, command people.",
+  "emailDomain": "wamiagro.com",
+  "replaceOthers": true,
+  "people": [
+    { "first": "Caleb", "last": "Edwards", "title": "Chief Executive Officer", "access": "line_manager" },
+    { "first": "Jonah Jones", "last": "Tuokpier", "email": "jonah@wamiagro.com", "title": "Chief Operations Officer", "manager": "Caleb Edwards" },
+    { "first": "Gordon", "last": "Mensah", "title": "Chief Financial Officer", "manager": "Caleb Edwards" },
+    { "first": "Portia", "last": "Nyarko", "title": "HR and Admin Manager (HR Head)", "access": "hr_admin", "manager": "Caleb Edwards" }
+  ]
+}

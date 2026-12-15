@@ -7,6 +7,7 @@
 //   provision  find or create the instance's KV namespace, R2 bucket, queues and Hyperdrive config
 //   migrate    load the schema and migrations into the instance's own database
 //   bootstrap  create the client company and its first HR admin (once; skipped if anyone exists)
+//   people     load deploy/instances/<instance>.people.json (snapshot first; see README "Undo a people load")
 //   deploy     deploy the jobs and API Workers, set their secrets, build and deploy the frontend
 //   all        provision, migrate, deploy (bootstrap runs too when ADMIN_EMAIL is set)
 //
@@ -22,6 +23,8 @@ import { fileURLToPath } from "node:url";
 import postgres from "postgres";
 import {
   bootstrapCompany,
+  loadPeople,
+  loadPeopleFile,
   frontendBuildEnv,
   hyperdriveOrigin,
   loadInstanceConfig,
@@ -222,7 +225,7 @@ async function deploy(instance, cfg, ids) {
 async function main() {
   const [command, instance] = process.argv.slice(2);
   if (!command || !instance) {
-    console.error("usage: node scripts/client-instance/cli.mjs <provision|migrate|bootstrap|deploy|all> <instance>");
+    console.error("usage: node scripts/client-instance/cli.mjs <provision|migrate|bootstrap|people|deploy|all> <instance>");
     process.exit(2);
   }
   const cfg = loadInstanceConfig(ROOT, instance);
@@ -231,6 +234,7 @@ async function main() {
     provision: ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "DATABASE_URL"],
     migrate: ["DATABASE_URL"],
     bootstrap: ["DATABASE_URL"],
+    people: ["DATABASE_URL"],
     deploy: ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "DATABASE_URL"],
     all: ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "DATABASE_URL"],
   }[command] ?? [];
@@ -247,6 +251,17 @@ async function main() {
     case "migrate":
       await migrate(cfg);
       break;
+    case "people": {
+      const list = loadPeopleFile(ROOT, instance);
+      const sql = postgres(need("DATABASE_URL"), { max: 1, onnotice: () => {} });
+      try {
+        const r = await loadPeople(sql, list);
+        console.log(`People: ${r.added} added, ${r.updated} updated, ${r.deactivated} others marked inactive. Snapshot tables: ${r.snapshot}_employees and ${r.snapshot}_reporting_lines.`);
+      } finally {
+        await sql.end({ timeout: 5 });
+      }
+      break;
+    }
     case "bootstrap":
       await bootstrap();
       break;
