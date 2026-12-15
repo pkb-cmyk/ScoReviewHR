@@ -167,3 +167,19 @@ test("database: adopting a copy keeps its data; keepSampleData keeps the Senrab 
     await admin.end();
   }
 });
+
+test("secrets: trimmed, checked for shape, and never echoed", async () => {
+  const { checkSecret } = await import("./cli.mjs");
+  const token = "AbCdEf0123456789_-AbCdEf0123456789xyz";
+  assert.deepEqual(checkSecret("CLOUDFLARE_API_TOKEN", `  ${token}\n`), { ok: true, value: token });
+  const twoLines = checkSecret("CLOUDFLARE_API_TOKEN", `${token}\nsecond-line-value`);
+  assert.equal(twoLines.ok, false);
+  assert.match(twoLines.problem, /CLOUDFLARE_API_TOKEN contains 2 lines/);
+  assert.ok(!twoLines.problem.includes(token) && !twoLines.problem.includes("second-line"), "value not echoed");
+  assert.equal(checkSecret("CLOUDFLARE_ACCOUNT_ID", "b9594c4aeac0b2a9c7f72f453b5e0471").ok, true);
+  assert.equal(checkSecret("CLOUDFLARE_ACCOUNT_ID", "not-an-id").ok, false);
+  assert.equal(checkSecret("DATABASE_URL", "postgresql://u:p@h/db?sslmode=require").ok, true);
+  assert.equal(checkSecret("DATABASE_URL", "psql 'postgresql://u:p@h/db'").ok, false);
+  assert.equal(checkSecret("MAIL_API_KEY", "re_abc 123").ok, false);
+  assert.match(checkSecret("MAIL_API_KEY", "").problem, /not set or is empty/);
+});
