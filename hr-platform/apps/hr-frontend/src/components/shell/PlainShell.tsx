@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import type { ModuleViewKey, UserPersona } from "./AppSidebar";
 import { isViewEnabled } from "../../config/modules";
+import { CLIENT_LOGO, CLIENT_NAME } from "../../config/brand";
 import { Icons } from "../../design-system/Icons";
 import { EXPERIENCE_META, type ExperienceContext, type UserContextTuple } from "../../domain/orgCore";
 import { ContextNotice, ContextSwitcher } from "../common/ContextSwitcher";
@@ -72,6 +73,9 @@ const CSS = `
 .ps-rail-brand { display: flex; align-items: center; gap: 0.6rem; font-size: 15px; font-weight: 700; color: ${C.railText}; white-space: nowrap; }
 .ps-mark { width: 28px; height: 28px; border-radius: 8px; background: #ffffff; color: ${C.railBg};
   display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 800; flex-shrink: 0; }
+.ps-client { margin: 0 0.4rem 0.75rem; padding: 0.45rem 0.6rem; background: #ffffff; border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.ps-client img { max-width: 100%; max-height: 26px; object-fit: contain; display: block; }
+.ps-nav.collapsed .ps-client { display: none; }
 .ps-collapse-btn { width: 28px; height: 28px; border: none; border-radius: 6px; background: rgba(255,255,255,0.08);
   color: ${C.railText}; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .ps-collapse-btn:hover { background: rgba(255,255,255,0.16); }
@@ -606,6 +610,11 @@ export const PlainShell: React.FC<PlainShellProps> = ({
               />
             </button>
           </div>
+          {CLIENT_LOGO && (
+            <div className="ps-client">
+              <img src={CLIENT_LOGO} alt={CLIENT_NAME || "Client logo"} />
+            </div>
+          )}
 
           {/* Tier 1: Context Anchor Card (replaces static "My Self-Service" header) */}
           {!collapsed && activeContext && (

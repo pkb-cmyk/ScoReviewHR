@@ -59,6 +59,7 @@ import { RbacGuard } from "../common/RbacGuard";
 import { RealSessionProvider } from "../../lib/sessionMode";
 import { LoginPage, AuthenticatedUser, PRESET_USERS } from "../auth/LoginPage";
 import { LoginWelcomeModal } from "../auth/LoginWelcomeModal";
+import { ACCENT_PALETTE } from "../../config/brand";
 
 interface EnterpriseAppShellProps {
   initialEmployees: EmployeeRecord[];
@@ -682,7 +683,7 @@ export const EnterpriseAppShell: React.FC<EnterpriseAppShellProps> = ({
 
   // Staging environment (staging.bscscoreview.com) uses the dark teal rail ("plain");
   // Production (hr.bscscoreview.com) maintains its original full colors ("full").
-  const isStaging = typeof window !== "undefined" && window.location.hostname.includes("staging");
+  const isStaging = ACCENT_PALETTE;
   const effectiveShellMode = isStaging ? "plain" : (SHELL_MODE === "plain" && !isStaging ? "full" : SHELL_MODE);
 
   const formatCrumb = (v: ModuleViewKey) =>

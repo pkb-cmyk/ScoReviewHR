@@ -1,4 +1,5 @@
 import type { ModuleViewKey } from "../components/shell/AppSidebar";
+import { ACCENT_PALETTE } from "./brand";
 
 // Single switchboard for which modules (views) and optional features are visible.
 // Nothing is deleted when a module is off: its component, data and API routes stay, and the navigation,
@@ -97,7 +98,7 @@ export const parseShellMode = (raw: string | undefined): "plain" | "full" => {
   if (raw?.trim().toLowerCase() === "full") return "full";
   // The dark teal shell ("plain") is meant exclusively for the staging environment.
   // Production (hr.bscscoreview.com) maintains its original full colors.
-  if (typeof window !== "undefined" && window.location.hostname.includes("staging")) {
+  if (ACCENT_PALETTE) {
     return "plain";
   }
   return "full";
