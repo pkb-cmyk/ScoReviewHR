@@ -346,3 +346,80 @@ export async function bootstrapCompany(sql, input) {
     return { created: true, companyId: companies[0].id, employeeId: e.id };
   });
 }
+
+/**
+ * Reads deploy/instances/<instance>.people.json: { emailDomain, replaceOthers, people: [{ first, last, title, access, manager }] }.
+ * Emails are <first name>@<emailDomain> unless a person gives one. `manager` names another person by full name.
+ */
+export function loadPeopleFile(root, instance) {
+  assertInstanceName(instance);
+  const file = JSON.parse(readFileSync(join(root, "deploy", "instances", `${instance}.people.json`), "utf8"));
+  const domain = String(file.emailDomain ?? "").toLowerCase();
+  if (!DOMAIN_RE.test(domain)) throw new Error("emailDomain is not a valid domain");
+  const people = (file.people ?? []).map((p) => {
+    const first = String(p.first ?? "").trim();
+    const last = String(p.last ?? "").trim();
+    if (!first || !last) throw new Error("every person needs a first and last name");
+    const email = String(p.email ?? `${first.split(/\s+/)[0]}@${domain}`).trim().toLowerCase();
+    if (!EMAIL_RE.test(email)) throw new Error(`email for ${first} ${last} is not valid`);
+    const access = p.access ?? "employee";
+    if (!["employee", "line_manager", "hr_admin", "hr_director"].includes(access)) throw new Error(`access for ${first} ${last} is not valid`);
+    return { first, last, name: `${first} ${last}`, email, title: String(p.title ?? "").trim() || "Employee", access, manager: p.manager ?? null };
+  });
+  if (!people.length) throw new Error("people is empty");
+  const names = new Set(people.map((p) => p.name));
+  for (const p of people) if (p.manager && !names.has(p.manager)) throw new Error(`manager "${p.manager}" of ${p.name} is not in the list`);
+  if (new Set(people.map((p) => p.email)).size !== people.length) throw new Error("two people share an email");
+  return { replaceOthers: file.replaceOthers === true, people };
+}
+
+/**
+ * Loads people into the only company: snapshots employees and reporting_lines first (tables people_snapshot_<stamp>_*), adds or updates each person
+ * by email, sets their solid reporting line, and with replaceOthers marks everyone else inactive except HR admins and directors (so the account that
+ * signs in keeps working). Nothing is deleted; README "Undo a people load" restores the snapshot.
+ */
+export async function loadPeople(sql, { people, replaceOthers }, stamp = new Date().toISOString().replace(/\D/g, "").slice(0, 14)) {
+  if (!/^\d{14}$/.test(stamp)) throw new Error("bad snapshot stamp");
+  return sql.begin(async (tx) => {
+    const companies = await tx`SELECT id FROM companies WHERE is_active ORDER BY id`;
+    if (companies.length !== 1) throw new Error(`expected one company, found ${companies.length}`);
+    const companyId = companies[0].id;
+    const snapshot = `people_snapshot_${stamp}`;
+    await tx.unsafe(`CREATE TABLE ${snapshot}_employees AS SELECT * FROM employees`);
+    await tx.unsafe(`CREATE TABLE ${snapshot}_reporting_lines AS SELECT * FROM reporting_lines`);
+
+    const ids = new Map();
+    let added = 0;
+    let updated = 0;
+    for (const p of people) {
+      const [found] = await tx`SELECT id FROM employees WHERE lower(email) = ${p.email} AND company_id = ${companyId}`;
+      if (found) {
+        await tx`UPDATE employees SET first_name = ${p.first}, last_name = ${p.last}, role = ${p.title}, access_role = ${p.access},
+          is_active = true, updated_at = NOW() WHERE id = ${found.id}`;
+        ids.set(p.name, found.id);
+        updated += 1;
+      } else {
+        const [e] = await tx`INSERT INTO employees (company_id, first_name, last_name, email, role, access_role)
+          VALUES (${companyId}, ${p.first}, ${p.last}, ${p.email}, ${p.title}, ${p.access}) RETURNING id`;
+        ids.set(p.name, e.id);
+        added += 1;
+      }
+    }
+    for (const p of people) {
+      const id = ids.get(p.name);
+      await tx`DELETE FROM reporting_lines WHERE employee_id = ${id} AND kind = 'solid'`;
+      if (p.manager) {
+        await tx`INSERT INTO reporting_lines (company_id, employee_id, manager_id, kind) VALUES (${companyId}, ${id}, ${ids.get(p.manager)}, 'solid')
+          ON CONFLICT (employee_id, manager_id) DO UPDATE SET kind = 'solid'`;
+      }
+    }
+    let deactivated = 0;
+    if (replaceOthers) {
+      const keep = [...ids.values()];
+      const r = await tx`UPDATE employees SET is_active = false, updated_at = NOW()
+        WHERE company_id = ${companyId} AND is_active AND NOT (id = ANY(${keep}::int[])) AND access_role NOT IN ('hr_admin', 'hr_director')`;
+      deactivated = r.count;
+    }
+    return { snapshot, added, updated, deactivated };
+  });
+}

@@ -62,6 +62,22 @@ Locally, the same commands run with those secrets as environment variables: `nod
 
 The Free plan allows 5 cron triggers per account, and the live jobs Worker already uses some of them. An instance with `"singleCron": true` (wami has it) registers one hourly trigger and sets `CRON_MODE=single`; that trigger runs the hourly scanners every hour, celebrations at 06:00 UTC, the daily digest at 08:00 and the weekly digest at 09:00 on Mondays, the same times as the four separate triggers. On Workers Paid you can drop the flag and get four triggers. A re-run is safe: provisioning finds what exists, the migration ledger skips applied migrations, and bootstrap refuses an email that already exists.
 
+### Load the client's people
+
+`deploy/instances/<instance>.people.json` lists the people: name, job title, access role and manager. Emails are `<first name>@emailDomain` unless a person has their own `email`. Run the Action with command `people`. It first copies `employees` and `reporting_lines` into the tables `people_snapshot_<UTC timestamp>_employees` and `people_snapshot_<UTC timestamp>_reporting_lines`. It then adds each person, or updates them if their email already exists, and sets their reporting line. With `replaceOthers` it also marks everyone else inactive, except HR admins and directors. Nothing is deleted, and re-running the load is safe.
+
+Undo a people load (Neon SQL editor, on the instance's database only; the stamp is printed in the Action log):
+
+```sql
+BEGIN;
+UPDATE employees e SET is_active = s.is_active, first_name = s.first_name, last_name = s.last_name, role = s.role, access_role = s.access_role
+  FROM people_snapshot_<stamp>_employees s WHERE s.id = e.id;
+DELETE FROM reporting_lines;
+INSERT INTO reporting_lines SELECT * FROM people_snapshot_<stamp>_reporting_lines;
+DELETE FROM employees WHERE id NOT IN (SELECT id FROM people_snapshot_<stamp>_employees);
+COMMIT;
+```
+
 ## End of a trial
 
 There is no automated teardown, on purpose. Delete in this order: the Pages project `wami`, the Workers `hr-api-wami` and `hr-jobs-wami`, the queues, the KV namespace, the R2 bucket (empty it first), the Hyperdrive config, the Neon project, the Resend key, and the GitHub environment. Record the date and who did it, as the trial agreement requires.
