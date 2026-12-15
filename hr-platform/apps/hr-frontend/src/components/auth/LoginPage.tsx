@@ -17,6 +17,12 @@ export interface AuthenticatedUser {
   location: string;
 }
 
+/** "Paa Kwesi Barnes" -> "PB": first and last initials, so renamed demo people show matching initials. */
+const initialsOf = (name: string) => {
+  const w = name.trim().split(/\s+/).filter(Boolean);
+  return w.length ? `${w[0][0]}${w.length > 1 ? w[w.length - 1][0] : ""}`.toUpperCase() : "";
+};
+
 // The first entry is the default demo user, so the HR manager opens first.
 export const PRESET_USERS: AuthenticatedUser[] = [
   {
@@ -234,7 +240,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                         flexShrink: 0,
                       }}
                     >
-                      {user.avatarText}
+                      {initialsOf(user.name) || user.avatarText}
                     </div>
                     <div style={{ minWidth: 0, flex: 1 }}>
                       <div style={{ fontSize: "12px", fontWeight: 600, color: colors.textPrimary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>

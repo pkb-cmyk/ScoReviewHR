@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { ACCENT_PALETTE } from "../../config/brand";
 
 // Dede: the ScoReview assistant. A launcher with Dede's avatar opens a chat panel. Answers come from /api/dede.
 // Any part of the app can open it by dispatching the window event "dede:open".
@@ -74,7 +75,7 @@ export function DedeWidget() {
     window.addEventListener("pointerup", onUp);
   };
 
-  const isStaging = typeof window !== "undefined" && window.location.hostname.includes("staging");
+  const isStaging = ACCENT_PALETTE;
   const accent = isStaging ? "#0f5c4d" : "#4f46e5";
   const accentBorder = isStaging ? "#0b3f35" : "#4338ca";
   const accentShadow = isStaging ? "0 6px 18px rgba(11, 63, 53, 0.25)" : "0 6px 18px rgba(79, 70, 229, 0.3)";

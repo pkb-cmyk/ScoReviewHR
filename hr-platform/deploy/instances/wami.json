@@ -1,5 +1,5 @@
 {
-  "$comment": "Client trial instance at wami.bscscoreview.com. Non-secret settings only; secrets live in the GitHub environment 'wami'. See deploy/README.md. keepSampleData: pkb chose (15 Dec 2026) to keep the sample data. Database: Neon project Wami (lively-glitter-10095034), branch from scoreperf-setup.",
+  "$comment": "Client trial instance at wami.bscscoreview.com. Non-secret settings only; secrets live in the GitHub environment 'wami'. See deploy/README.md. keepSampleData: pkb chose (15 Dec 2026) to keep the sample data. Database: Neon project Wami (lively-glitter-10095034), branch from scoreperf-setup. demoPeople: pkb chose (15 Dec 2026) to show Wami's leadership (wamiagro.com/about/team) on the demo screens: HR Head, CEO, COO, CFO.",
   "instance": "wami",
   "pagesProject": "wami",
   "frontendDomain": "wami.bscscoreview.com",
@@ -14,6 +14,43 @@
   "frontend": {
     "enabledModules": "my_leave,time_and_leave,objectives,my_performance,performance_pms,performance_setup,my_profile,workforce_directory,company_setup,organogram,employee_settings",
     "enabledFeatures": "",
-    "shell": "plain"
+    "shell": "plain",
+    "brand": {
+      "$comment": "WamiAgro colours sampled from wamiagro.com (15 Dec 2026); logo cropped from its header. Keys are the accent palette's colours, values Wami's.",
+      "clientName": "WamiAgro",
+      "logo": "wami/logo.png",
+      "colors": {
+        "#0f5c4d": "#466a2c",
+        "#0b3f35": "#2f4a1d",
+        "#0f463d": "#36541f",
+        "#0D3B33": "#2f4a1d",
+        "#2D5A4C": "#5a7f3e",
+        "#e7f0ed": "#eef4e3",
+        "#bcd6cd": "#cfe0b8",
+        "#34d399": "#8dc63f",
+        "#cfe3dc": "#e2ecd3",
+        "#8fc2b3": "#b5cf94",
+        "#4f9a88": "#7ea35a",
+        "#38bdf8": "#8dc63f"
+      }
+    },
+    "demoPeople": [
+      {
+        "from": "Jemima Richards",
+        "to": "Portia Nyarko"
+      },
+      {
+        "from": "Paa Kwesi Barnes",
+        "to": "Caleb Edwards"
+      },
+      {
+        "from": "Kwame Mensah",
+        "to": "Jonah Jones Tuokpier"
+      },
+      {
+        "from": "Kojo Antwi",
+        "to": "Gordon Mensah"
+      }
+    ]
   }
 }

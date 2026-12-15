@@ -1,10 +1,11 @@
+import { ACCENT_PALETTE } from "../config/brand";
 // ==============================================================================
 // ScoReview Enterprise Design System: Tokens & Typography Standards
 // Identity: Executive Ledger & Archival Dossier — Warm Paper, Crisp Ink
 // Palette: Deep Indigo (Authority), Emerald (Growth), Amber/Peach (Pulse)
 // ==============================================================================
 
-const isStaging = typeof window !== "undefined" && window.location.hostname.includes("staging");
+const isStaging = ACCENT_PALETTE;
 
 export const colors = {
   // Base & Surface (Warm archival paper canvas & crisp white ledger surfaces)

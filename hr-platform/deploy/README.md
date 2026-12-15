@@ -54,6 +54,10 @@ Then open `https://wami.bscscoreview.com`, enter the admin's email and use the l
 
 Locally, the same commands run with those secrets as environment variables: `node scripts/client-instance/cli.mjs all wami` from `hr-platform/`. Tests: `node --test scripts/client-instance/instance.test.mjs` (set `TEST_DATABASE_URL` to an empty, disposable PostgreSQL database to include the database tests).
 
+### Branding and demo names
+
+`frontend.brand` in the instance file gives the client's name, logo (a PNG under `deploy/instances/`) and a colour map. The deploy builds with the accent palette and swaps each mapped colour, so the live site's colours never change. `frontend.demoPeople` renames sample people on the demo screens (full names, split first/last fields and demo emails). Both are applied to the checkout only for the build and put back afterwards. The product name stays "ScoReview HR".
+
 ### Cron triggers and the Workers Free plan
 
 The Free plan allows 5 cron triggers per account, and the live jobs Worker already uses some of them. An instance with `"singleCron": true` (wami has it) registers one hourly trigger and sets `CRON_MODE=single`; that trigger runs the hourly scanners every hour, celebrations at 06:00 UTC, the daily digest at 08:00 and the weekly digest at 09:00 on Mondays, the same times as the four separate triggers. On Workers Paid you can drop the flag and get four triggers. A re-run is safe: provisioning finds what exists, the migration ledger skips applied migrations, and bootstrap refuses an email that already exists.
