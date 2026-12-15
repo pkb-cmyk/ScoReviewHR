@@ -98,7 +98,9 @@ export function renderWranglerConfigs(instance, cfg, ids) {
     },
     // The jobs Worker hosts the review workflow; the API only starts it (script_name below).
     workflows: [workflow],
-    triggers: { crons: [...CRONS] },
+    // singleCron: one hourly trigger that runs all four schedules, for accounts on the Workers Free plan (5 cron triggers per account).
+    triggers: { crons: cfg.singleCron ? [CRONS[0]] : [...CRONS] },
+    ...(cfg.singleCron ? { vars: { CRON_MODE: "single" } } : {}),
   };
   const api = {
     name: n.api,

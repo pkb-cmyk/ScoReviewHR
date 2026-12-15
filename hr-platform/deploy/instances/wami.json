@@ -6,6 +6,7 @@
   "apiDomain": "wami-api.bscscoreview.com",
   "r2LocationHint": "weur",
   "keepSampleData": true,
+  "singleCron": true,
   "mail": {
     "provider": "resend",
     "from": "ScoReview <signin@bscscoreview.com>"

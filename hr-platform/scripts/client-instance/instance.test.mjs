@@ -59,7 +59,12 @@ test("rendered Worker configs bind only the instance's own resources", () => {
   assert.equal(api.vars.MAIL_PROVIDER, "resend");
   assert.equal(api.vars.MAGIC_LINK_DEV_LOG, undefined);
   assert.deepEqual(api.routes, [{ pattern: "wami-api.bscscoreview.com", custom_domain: true }]);
-  assert.equal(jobs.triggers.crons.length, 4);
+  // wami runs on the Workers Free plan (5 cron triggers per account), so one hourly trigger stands in for all four.
+  assert.deepEqual(jobs.triggers.crons, ["0 * * * *"]);
+  assert.equal(jobs.vars.CRON_MODE, "single");
+  const full = renderWranglerConfigs("wami", { ...cfg, singleCron: false }, { kvId: "k", hyperdriveId: "h" }).jobs;
+  assert.equal(full.triggers.crons.length, 4);
+  assert.equal(full.vars, undefined);
   assert.throws(() => renderWranglerConfigs("wami", cfg, { kvId: "x" }));
 });
 
