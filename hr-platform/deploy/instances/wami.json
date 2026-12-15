@@ -1,5 +1,5 @@
 {
-  "$comment": "Client trial instance at wami.bscscoreview.com. Non-secret settings only; secrets live in the GitHub environment 'wami'. See deploy/README.md. keepSampleData: pkb chose (15 Dec 2026) to keep the sample data.",
+  "$comment": "Client trial instance at wami.bscscoreview.com. Non-secret settings only; secrets live in the GitHub environment 'wami'. See deploy/README.md. keepSampleData: pkb chose (15 Dec 2026) to keep the sample data. Database: Neon project Wami (lively-glitter-10095034), branch from scoreperf-setup.",
   "instance": "wami",
   "pagesProject": "wami",
   "frontendDomain": "wami.bscscoreview.com",

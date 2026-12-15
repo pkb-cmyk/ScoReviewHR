@@ -8,7 +8,7 @@ The first instance is `wami` (`deploy/instances/wami.json`): frontend at `wami.b
 
 | Piece | Name for `wami` |
 | --- | --- |
-| Database | its own Neon database: a branch copy of the existing data, or a new project (connection string in the `DATABASE_URL` secret) |
+| Database | Neon project Wami, branch `wami` from `scoreperf-setup` (connection string in the `DATABASE_URL` secret) |
 | Hyperdrive | `hr-db-wami` |
 | API Worker | `hr-api-wami`, custom domain `wami-api.bscscoreview.com` |
 | Jobs Worker | `hr-jobs-wami`, with the 4 scheduled jobs and the review workflow `performance-review-workflow-wami` |
@@ -29,11 +29,13 @@ The first instance is `wami` (`deploy/instances/wami.json`): frontend at `wami.b
 
 ## One-time setup (owner)
 
-1. **Neon database.** Pick one:
-   - **Copy of the existing database, sample data kept** (chosen for `wami`): in the existing Neon project, Branches > Create branch, named `wami`, from `production`. It starts as a full copy, and from then on its changes never reach the live database, or the other way round. On the first run, fill the workflow field *adopt copied database* with exactly `this is a copy made for this instance`.
-   - **New, empty database:** create a new project (for example `scoreview-wami`, AWS Europe (London)). Set `keepSampleData` in the instance file to keep or drop the sample organisation from migration 0024.
+1. **Neon database.** `wami` uses the dedicated Neon project **Wami** (`lively-glitter-10095034`, AWS US East). Its `scoreperf-setup` branch already has the schema, all migrations and the demo seed; `production` there is empty.
+   - Create a branch `wami` from `scoreperf-setup` (or use `scoreperf-setup` itself) and copy its **direct** connection string, not the `-pooler` one: Hyperdrive does the pooling.
+   - Because that branch already has tables, fill the workflow field *adopt copied database* on the first run with exactly `this is a copy made for this instance`. The script then records its ledger, re-applies the migrations (they are idempotent) and keeps the data.
+   - The demo seed fills the newer org tables (`company`, `org_unit`, `position`, `employment`) but not `companies` and `employees`, which the API and sign-in read. So the app starts with no people: the first run's *bootstrap* creates the client company and its HR admin there, and more people are added in the app or loaded from the employee data later.
+   - Never paste a connection string for the live database: the script refuses a database it did not set up unless you confirm it is a copy.
+   - Data location: US East. Confirm this suits the client before real employee data goes in, or move the project to a European region.
 
-   Either way, copy the **direct** connection string, not the `-pooler` one: Hyperdrive does the pooling. Never paste the `production` branch's string: the script refuses a database it did not set up unless you confirm it is a copy, and the confirmation is only true for a branch or restore.
 2. **Cloudflare API token** (My Profile > API Tokens > Create custom token):
    - Account: Workers Scripts Edit, Workers KV Storage Edit, Workers R2 Storage Edit, Queues Edit, Hyperdrive Edit, Cloudflare Pages Edit, Account Settings Read.
    - Zone `bscscoreview.com`: Zone Read, DNS Edit, Workers Routes Edit.
