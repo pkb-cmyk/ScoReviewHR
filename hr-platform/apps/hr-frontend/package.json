@@ -15,7 +15,7 @@
   "dependencies": {
     "@hr-platform/shared": "*",
     "jspdf": "^4.2.1",
-    "next": "^16.4.5",
+    "next": "^16.5.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
