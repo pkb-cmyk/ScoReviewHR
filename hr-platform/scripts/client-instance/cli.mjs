@@ -28,6 +28,7 @@ import {
   migrateDatabase,
   renderWranglerConfigs,
   resourceNames,
+  pagesRuntimePatch,
 } from "./lib.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -200,6 +201,15 @@ async function deploy(instance, cfg, ids) {
 
   // The frontend is the Pages project, built with this instance's API address inlined.
   const project = await cf(`/pages/projects/${cfg.pagesProject}`);
+  const runtime = pagesRuntimePatch(project);
+  if (runtime) {
+    await cf(`/pages/projects/${cfg.pagesProject}`, { method: "PATCH", body: JSON.stringify(runtime) });
+    console.log(`Pages project ${cfg.pagesProject}: set nodejs_compat and compatibility date for ${Object.keys(runtime.deployment_configs).join(" and ")}.`);
+  }
+  const git = project.source?.config;
+  if (git && git.production_deployments_enabled !== false) {
+    console.warn(`Pages project ${cfg.pagesProject} is connected to Git with automatic production builds on; a Git build can replace this deploy. Pause automatic deployments in its settings.`);
+  }
   const env = { ...process.env, ...frontendBuildEnv(cfg), PAGES_PROJECT: cfg.pagesProject, PAGES_BRANCH: project.production_branch || "main" };
   const fe = join(ROOT, "apps", "hr-frontend");
   run("npx", ["opennextjs-cloudflare", "build"], { cwd: fe, env });

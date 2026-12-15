@@ -8,6 +8,7 @@ import {
   LIVE_NAMES,
   assertInstanceName,
   bootstrapCompany,
+  pagesRuntimePatch,
   frontendBuildEnv,
   hyperdriveOrigin,
   loadInstanceConfig,
@@ -182,4 +183,12 @@ test("secrets: trimmed, checked for shape, and never echoed", async () => {
   assert.equal(checkSecret("DATABASE_URL", "psql 'postgresql://u:p@h/db'").ok, false);
   assert.equal(checkSecret("MAIL_API_KEY", "re_abc 123").ok, false);
   assert.match(checkSecret("MAIL_API_KEY", "").problem, /not set or is empty/);
+});
+
+test("Pages runtime: adds nodejs_compat to a dashboard-made project and leaves a correct one alone", () => {
+  const patch = pagesRuntimePatch({ deployment_configs: { production: { compatibility_date: "2024-01-01", compatibility_flags: [] }, preview: {} } });
+  assert.deepEqual(patch.deployment_configs.production, { compatibility_date: "2026-11-03", compatibility_flags: ["nodejs_compat"] });
+  assert.deepEqual(patch.deployment_configs.preview.compatibility_flags, ["nodejs_compat"]);
+  const ok = { compatibility_date: "2026-12-01", compatibility_flags: ["nodejs_compat"] };
+  assert.equal(pagesRuntimePatch({ deployment_configs: { production: ok, preview: ok } }), null);
 });
