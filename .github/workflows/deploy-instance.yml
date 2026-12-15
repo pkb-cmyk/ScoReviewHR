@@ -1,0 +1,74 @@
+# Deploys a separate ScoReviewHR instance (for example the client trial "wami") from this repository.
+# Run it by hand: Actions > Deploy client instance > Run workflow. It never touches the live site:
+# every resource carries the instance suffix, and scripts/client-instance/lib.mjs refuses live names and the
+# live database. Secrets come from the GitHub environment with the instance's name. See hr-platform/deploy/README.md.
+name: Deploy client instance
+
+on:
+  workflow_dispatch:
+    inputs:
+      instance:
+        description: Instance name (a file in hr-platform/deploy/instances/)
+        required: true
+        default: wami
+      command:
+        description: What to run
+        required: true
+        default: all
+        type: choice
+        options: [all, deploy, migrate, provision, bootstrap]
+      adopt_copied_database:
+        description: Only when DATABASE_URL is a copy (Neon branch) of an existing database. Type exactly - this is a copy made for this instance
+        required: false
+      company_name:
+        description: Client company name (first run only, with the admin fields)
+        required: false
+      admin_email:
+        description: First HR admin's work email (first run only)
+        required: false
+      admin_first_name:
+        description: First HR admin's first name
+        required: false
+      admin_last_name:
+        description: First HR admin's last name
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-instance-${{ inputs.instance }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.instance }}
+    defaults:
+      run:
+        working-directory: hr-platform
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: hr-platform/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Instance safety tests
+        run: node --test scripts/client-instance/instance.test.mjs
+      - name: Run ${{ inputs.command }}
+        env:
+          INSTANCE: ${{ inputs.instance }}
+          COMMAND: ${{ inputs.command }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          MAIL_API_KEY: ${{ secrets.MAIL_API_KEY }}
+          ADOPT_COPIED_DATABASE: ${{ inputs.adopt_copied_database }}
+          COMPANY_NAME: ${{ inputs.company_name }}
+          ADMIN_EMAIL: ${{ inputs.admin_email }}
+          ADMIN_FIRST_NAME: ${{ inputs.admin_first_name }}
+          ADMIN_LAST_NAME: ${{ inputs.admin_last_name }}
+          NEXT_TELEMETRY_DISABLED: "1"
+        run: node scripts/client-instance/cli.mjs "$COMMAND" "$INSTANCE"

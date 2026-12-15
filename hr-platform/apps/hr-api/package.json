@@ -15,12 +15,14 @@
     "@hr-platform/shared": "*",
     "hono": "^5.0.1",
     "postgres": "^4.0.0",
+    "hono": "^4.13.23",
+    "postgres": "^4.3.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261129.1",
     "typescript": "^7.0.2",
-    "wrangler": "^4.157.0",
+    "wrangler": "^4.173.1",
     "@types/node": "^26.6.11"
   }
 }

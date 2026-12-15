@@ -1,0 +1,18 @@
+{
+  "$comment": "Client trial instance at wami.bscscoreview.com. Non-secret settings only; secrets live in the GitHub environment 'wami'. See deploy/README.md. keepSampleData: pkb chose (15 Dec 2026) to keep the sample data. Database: Neon project Wami (lively-glitter-10095034), branch from scoreperf-setup.",
+  "instance": "wami",
+  "pagesProject": "wami",
+  "frontendDomain": "wami.bscscoreview.com",
+  "apiDomain": "wami-api.bscscoreview.com",
+  "r2LocationHint": "weur",
+  "keepSampleData": true,
+  "mail": {
+    "provider": "resend",
+    "from": "ScoReview <signin@bscscoreview.com>"
+  },
+  "frontend": {
+    "enabledModules": "my_leave,time_and_leave,objectives,my_performance,performance_pms,performance_setup,my_profile,workforce_directory,company_setup,organogram,employee_settings",
+    "enabledFeatures": "",
+    "shell": "plain"
+  }
+}

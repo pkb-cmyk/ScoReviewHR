@@ -1045,7 +1045,7 @@ Per ADR-0005 and ADR-0015, tenant isolation operates across two coordinated laye
      only). `apps/hr-frontend/src/app/page.tsx` reads the cookie, sends it as a Bearer token, loads
      `GET /api/v1/me` for the signed-in user, and redirects to `/login` when there is no valid session. Sign-out
      clears the cookie. `NEXT_PUBLIC_DEMO_LOGIN=1` restores the old persona picker (no real sign-in) for demos.
-   - Open: a mail provider (links are only printed to the worker log when `MAGIC_LINK_DEV_LOG=1`).
+   - Mail: `apps/hr-api/src/mailer.ts` sends links through Resend or Postmark (`MAIL_PROVIDER`, `MAIL_FROM`, secret `MAIL_API_KEY`); it fails closed when any is missing. Locally, `MAGIC_LINK_DEV_LOG=1` prints links to the worker log instead.
 
 2. **Relational PostgreSQL Layer (`db/schema.sql`):**
    - Every tenant-owned table (`employees`, `performance_cycles`, `kpis`, `framework_configurations`, etc.)
