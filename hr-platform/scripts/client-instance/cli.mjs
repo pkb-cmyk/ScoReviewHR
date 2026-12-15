@@ -33,10 +33,37 @@ import {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const CF_API = "https://api.cloudflare.com/client/v4";
 
+// Secrets are trimmed, then checked for shape. A failure names the secret and the problem, never the value.
+const SECRET_SHAPES = {
+  CLOUDFLARE_API_TOKEN: [/^\S{20,}$/, "should be one API token, with nothing else on the line"],
+  CLOUDFLARE_ACCOUNT_ID: [/^[0-9a-f]{32}$/, "should be the 32-character account ID from the Cloudflare dashboard"],
+  MAIL_API_KEY: [/^\S+$/, "should be one API key with no spaces or line breaks"],
+  DATABASE_URL: [/^postgres(ql)?:\/\/\S+$/, "should be a single postgres:// connection string"],
+};
+
+export function checkSecret(name, raw) {
+  const v = String(raw ?? "").trim();
+  if (!v) return { ok: false, problem: `${name} is not set or is empty` };
+  if (/\s/.test(v)) {
+    const lines = v.split(/\r?\n/).filter((l) => l.trim()).length;
+    return {
+      ok: false,
+      problem: `${name} contains ${lines > 1 ? `${lines} lines` : "spaces"}; it ${SECRET_SHAPES[name]?.[1] ?? "should be a single value"}. Re-paste it in the GitHub environment.`,
+    };
+  }
+  const shape = SECRET_SHAPES[name];
+  if (shape && !shape[0].test(v)) return { ok: false, problem: `${name} does not look right: it ${shape[1]}.` };
+  return { ok: true, value: v };
+}
+
 function need(name) {
-  const v = process.env[name];
-  if (!v) throw new Error(`${name} is not set`);
-  return v;
+  const r = checkSecret(name, process.env[name]);
+  if (!r.ok) throw new Error(r.problem);
+  return r.value;
+}
+
+function optional(name) {
+  return process.env[name]?.trim() ? need(name) : undefined;
 }
 
 async function cf(path, init = {}) {
@@ -167,7 +194,8 @@ async function deploy(instance, cfg, ids) {
     // Generated once per instance and never shown; tokens from another instance can't verify here.
     putSecret(apps.api, file, "AUTH_JWT_SECRET", randomBytes(48).toString("base64url"));
   }
-  if (process.env.MAIL_API_KEY) putSecret(apps.api, file, "MAIL_API_KEY", process.env.MAIL_API_KEY);
+  const mailKey = optional("MAIL_API_KEY");
+  if (mailKey) putSecret(apps.api, file, "MAIL_API_KEY", mailKey);
   else if (!secrets.includes("MAIL_API_KEY")) console.warn("MAIL_API_KEY is not set: sign-in emails will not send.");
 
   // The frontend is the Pages project, built with this instance's API address inlined.
@@ -188,6 +216,20 @@ async function main() {
     process.exit(2);
   }
   const cfg = loadInstanceConfig(ROOT, instance);
+  // Check every secret the command uses before doing anything, and report all problems at once.
+  const needs = {
+    provision: ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "DATABASE_URL"],
+    migrate: ["DATABASE_URL"],
+    bootstrap: ["DATABASE_URL"],
+    deploy: ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "DATABASE_URL"],
+    all: ["CLOUDFLARE_API_TOKEN", "CLOUDFLARE_ACCOUNT_ID", "DATABASE_URL"],
+  }[command] ?? [];
+  const problems = needs.map((n) => checkSecret(n, process.env[n])).filter((r) => !r.ok).map((r) => r.problem);
+  if (["deploy", "all"].includes(command) && process.env.MAIL_API_KEY?.trim()) {
+    const m = checkSecret("MAIL_API_KEY", process.env.MAIL_API_KEY);
+    if (!m.ok) problems.push(m.problem);
+  }
+  if (problems.length) throw new Error(`Secrets to fix:\n- ${problems.join("\n- ")}`);
   switch (command) {
     case "provision":
       await provision(instance, cfg);
@@ -213,7 +255,7 @@ async function main() {
   }
 }
 
-main().catch((err) => {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((err) => {
   console.error(err instanceof Error ? err.message : err);
   process.exit(1);
 });
