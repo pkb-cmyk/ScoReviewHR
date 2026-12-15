@@ -11,6 +11,8 @@ import {
   loadPeople,
   loadPeopleFile,
   pagesRuntimePatch,
+  sourceReplacements,
+  applyReplacements,
   frontendBuildEnv,
   hyperdriveOrigin,
   loadInstanceConfig,
@@ -234,4 +236,27 @@ test("database: people load snapshots, adds, keeps HR admins, re-runs cleanly", 
     await admin.unsafe(`DROP SCHEMA ${schema} CASCADE`);
     await admin.end();
   }
+
+test("wami branding: Wami colours and logo, product name kept, live palette untouched", () => {
+  const cfg = loadInstanceConfig(ROOT, "wami");
+  const env = frontendBuildEnv(cfg);
+  assert.equal(env.NEXT_PUBLIC_ACCENT_PALETTE, "1");
+  assert.equal(env.NEXT_PUBLIC_CLIENT_NAME, "WamiAgro");
+  assert.equal(env.NEXT_PUBLIC_CLIENT_LOGO, "/brand/client-logo.png");
+  const reps = sourceReplacements(cfg);
+  const out = applyReplacements(`accent: "#0f5c4d", rail: "#0D3B33", live: "#4338ca", name: "ScoReview HR"`, reps);
+  assert.equal(out, `accent: "#466a2c", rail: "#2f4a1d", live: "#4338ca", name: "ScoReview HR"`);
+});
+
+test("demo names: full names, split first/last fields and demo emails move together", () => {
+  const reps = sourceReplacements(loadInstanceConfig(ROOT, "wami"));
+  const src = `{ name: "Jemima Richards", email: "jemima.richards@bscscoreview.com" }
+{ id: 3, first: "Jemima", last: "Richards" } { first_name: "Paa Kwesi", last_name: "Barnes" } "Daniel Richards" "Kwame Osei"`;
+  assert.equal(
+    applyReplacements(src, reps),
+    `{ name: "Portia Nyarko", email: "portia.nyarko@bscscoreview.com" }
+{ id: 3, first: "Portia", last: "Nyarko" } { first_name: "Caleb", last_name: "Edwards" } "Daniel Richards" "Kwame Osei"`,
+  );
+  assert.throws(() => sourceReplacements({ frontend: { demoPeople: [{ from: "Jemima", to: "Portia Nyarko" }] } }));
+  assert.throws(() => sourceReplacements({ frontend: { brand: { colors: { teal: "#466a2c" } } } }));
 });

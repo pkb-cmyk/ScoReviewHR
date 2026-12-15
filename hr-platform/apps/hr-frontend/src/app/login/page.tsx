@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { colors, typography, radii, shadows } from "../../design-system/tokens";
 import { Button } from "../../design-system/Button";
 import { API_BASE } from "../../lib/session";
+import { CLIENT_LOGO, CLIENT_NAME } from "../../config/brand";
 
 // Sign-in screen. Reviewers give their details, which are recorded in the background, then go straight to the demo
 // persona picker. The email sign-in link stays available as a second option.
@@ -85,13 +86,18 @@ export default function LoginPage() {
       }}
     >
       <div style={{ position: "relative", zIndex: 1, width: "100%", maxWidth: "440px", backgroundColor: colors.surface, border: `1px solid ${colors.border}`, borderRadius: radii.lg, boxShadow: shadows.lg, padding: "2rem" }}>
+        {CLIENT_LOGO && (
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: "1.25rem" }}>
+            <img src={CLIENT_LOGO} alt={CLIENT_NAME || "Client logo"} style={{ maxHeight: "44px", maxWidth: "220px", objectFit: "contain" }} />
+          </div>
+        )}
         <div style={{ display: "flex", alignItems: "center", gap: "0.7rem", marginBottom: "1.5rem" }}>
           <div style={{ width: "36px", height: "36px", borderRadius: radii.md, backgroundColor: colors.indigoAccent, color: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: "14px" }}>
             SR
           </div>
           <div>
             <div style={{ fontSize: "16px", fontWeight: typography.weights.semibold, color: colors.textPrimary }}>ScoReview HR</div>
-            <div style={{ fontSize: "11px", color: colors.textMuted }}>Performance and workforce intelligence</div>
+            <div style={{ fontSize: "11px", color: colors.textMuted }}>{CLIENT_NAME ? `Performance and workforce intelligence for ${CLIENT_NAME}` : "Performance and workforce intelligence"}</div>
           </div>
         </div>
 

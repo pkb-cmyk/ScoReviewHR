@@ -1,7 +1,7 @@
 // Building blocks for a separate ScoReviewHR instance on Cloudflare (a client trial, for example).
 // Every Cloudflare resource an instance owns carries the instance name as a suffix, so an instance can
 // never reuse, or overwrite, the live Workers, queues, buckets or database. See deploy/README.md.
-import { readFileSync, readdirSync } from "node:fs";
+import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** Names the live deployment uses. An instance may never produce one of them. */
@@ -70,6 +70,12 @@ export function loadInstanceConfig(root, instance) {
   if (!cfg.frontend?.enabledModules || cfg.frontend.enabledModules.trim() === "all") {
     throw new Error("frontend.enabledModules must be an explicit list for a client instance, not all");
   }
+  const logo = cfg.frontend.brand?.logo;
+  if (logo !== undefined) {
+    if (!/^[a-z0-9-]+\/[a-z0-9-]+\.png$/.test(logo)) throw new Error("frontend.brand.logo must be <folder>/<name>.png under deploy/instances");
+    statSync(join(root, "deploy", "instances", logo));
+  }
+  sourceReplacements(cfg); // validates demoPeople and brand.colors
   return cfg;
 }
 
@@ -151,7 +157,68 @@ export function frontendBuildEnv(cfg) {
     NEXT_PUBLIC_ENABLED_FEATURES: cfg.frontend.enabledFeatures ?? "",
     NEXT_PUBLIC_SHELL: cfg.frontend.shell ?? "plain",
     NEXT_PUBLIC_DEMO_LOGIN: "",
+    NEXT_PUBLIC_ACCENT_PALETTE: cfg.frontend.brand ? "1" : "",
+    NEXT_PUBLIC_CLIENT_NAME: cfg.frontend.brand?.clientName ?? "",
+    NEXT_PUBLIC_CLIENT_LOGO: cfg.frontend.brand?.logo ? CLIENT_LOGO_PATH : "",
   };
+}
+
+/** Where the build copies an instance's logo (under apps/hr-frontend/public). */
+export const CLIENT_LOGO_PATH = "/brand/client-logo.png";
+
+const escapeRe = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const HEX_RE = /^#[0-9a-fA-F]{6}$/;
+
+/**
+ * Text replacements for an instance build of the frontend source: the client's colours in place of the accent palette, and (demoPeople) the client's
+ * people in place of sample people on the demo screens. Each entry is [RegExp, replacement]. The build applies them to a copy that is restored after.
+ */
+export function sourceReplacements(cfg) {
+  const reps = [];
+  for (const { from, to } of cfg.frontend.demoPeople ?? []) {
+    const f = String(from).trim().split(/\s+/);
+    const t = String(to).trim().split(/\s+/);
+    if (f.length < 2 || t.length < 2) throw new Error(`demoPeople names need a first and last name: ${from} -> ${to}`);
+    const [fFirst, fLast, tFirst, tLast] = [f.slice(0, -1).join(" "), f.at(-1), t.slice(0, -1).join(" "), t.at(-1)];
+    reps.push([new RegExp(`\\b${escapeRe(f.join(" "))}\\b`, "g"), t.join(" ")]);
+    // Split name fields: { first: "Jemima", last: "Richards" } and { first_name: "Jemima", last_name: "Richards" }.
+    reps.push([
+      new RegExp(`(\\bfirst(?:_?[nN]ame)?\\s*:\\s*["'])${escapeRe(fFirst)}(["']\\s*,\\s*last(?:_?[nN]ame)?\\s*:\\s*["'])${escapeRe(fLast)}(["'])`, "g"),
+      `$1${tFirst}$2${tLast}$3`,
+    ]);
+    const local = (first, last) => `${first.split(" ")[0]}.${last}`.toLowerCase();
+    reps.push([new RegExp(`\\b${escapeRe(local(fFirst, fLast))}@`, "gi"), `${local(tFirst, tLast)}@`]);
+  }
+  for (const [from, to] of Object.entries(cfg.frontend.brand?.colors ?? {})) {
+    if (!HEX_RE.test(from) || !HEX_RE.test(to)) throw new Error(`brand.colors entries must be #rrggbb: ${from} -> ${to}`);
+    reps.push([new RegExp(`${from}(?![0-9a-fA-F])`, "gi"), to]);
+  }
+  return reps;
+}
+
+export function applyReplacements(text, reps) {
+  return reps.reduce((acc, [re, to]) => acc.replace(re, to), text);
+}
+
+/** Rewrites .ts/.tsx files under dir with the replacements; returns a function that puts every changed file back. */
+export function applySourceOverlay(dir, reps) {
+  const changed = [];
+  const walk = (d) => {
+    for (const name of readdirSync(d)) {
+      const p = join(d, name);
+      if (statSync(p).isDirectory()) walk(p);
+      else if (/\.tsx?$/.test(name)) {
+        const before = readFileSync(p, "utf8");
+        const after = applyReplacements(before, reps);
+        if (after !== before) {
+          changed.push([p, before]);
+          writeFileSync(p, after);
+        }
+      }
+    }
+  };
+  if (reps.length) walk(dir);
+  return { files: changed.map(([p]) => p), restore: () => changed.forEach(([p, before]) => writeFileSync(p, before)) };
 }
 
 /** Splits a postgres:// URL into Hyperdrive's origin fields. */

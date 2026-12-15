@@ -7,6 +7,7 @@ import { isViewEnabled } from "../../config/modules";
 import { formatDate } from "../../utils/date";
 import { HomePanels, NotificationsPanel } from "./HomePanels";
 import { OrgPosition } from "./OrgPosition";
+import { ACCENT_PALETTE } from "../../config/brand";
 
 // Dashboard: an at-a-glance overview. Figures and links open the page behind them. Charts use live aggregates from
 // /api/dashboard. The demo login has no API behind it, so it says so instead of showing made-up numbers.
@@ -34,7 +35,7 @@ interface DashboardData {
   charts?: Charts | null;
 }
 
-const isStaging = typeof window !== "undefined" && window.location.hostname.includes("staging");
+const isStaging = ACCENT_PALETTE;
 
 const C = {
   text: "#1c1b19",

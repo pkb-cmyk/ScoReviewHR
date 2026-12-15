@@ -17,7 +17,7 @@
 // the live Pages project or the live database: see the guards in lib.mjs.
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import postgres from "postgres";
@@ -32,6 +32,9 @@ import {
   renderWranglerConfigs,
   resourceNames,
   pagesRuntimePatch,
+  applySourceOverlay,
+  sourceReplacements,
+  CLIENT_LOGO_PATH,
 } from "./lib.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -215,8 +218,21 @@ async function deploy(instance, cfg, ids) {
   }
   const env = { ...process.env, ...frontendBuildEnv(cfg), PAGES_PROJECT: cfg.pagesProject, PAGES_BRANCH: project.production_branch || "main" };
   const fe = join(ROOT, "apps", "hr-frontend");
-  run("npx", ["opennextjs-cloudflare", "build"], { cwd: fe, env });
-  run("node", ["scripts/deploy-pages-staging.cjs"], { cwd: fe, env });
+  // Instance branding and demo names are applied to the checkout for this build only, then put back.
+  const overlay = applySourceOverlay(join(fe, "src"), sourceReplacements(cfg));
+  if (overlay.files.length) console.log(`Branding: ${overlay.files.length} frontend source files adjusted for ${instance} (restored after the build).`);
+  const logoDest = join(fe, "public", CLIENT_LOGO_PATH);
+  if (cfg.frontend.brand?.logo) {
+    mkdirSync(dirname(logoDest), { recursive: true });
+    copyFileSync(join(ROOT, "deploy", "instances", cfg.frontend.brand.logo), logoDest);
+  }
+  try {
+    run("npx", ["opennextjs-cloudflare", "build"], { cwd: fe, env });
+    run("node", ["scripts/deploy-pages-staging.cjs"], { cwd: fe, env });
+  } finally {
+    overlay.restore();
+    rmSync(logoDest, { force: true });
+  }
 
   console.log(`\nDeployed ${n.api}, ${n.jobs} and Pages project ${cfg.pagesProject}.`);
   console.log(`Frontend: https://${cfg.frontendDomain}  API: https://${cfg.apiDomain}`);
