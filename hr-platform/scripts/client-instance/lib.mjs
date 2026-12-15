@@ -121,6 +121,26 @@ export function renderWranglerConfigs(instance, cfg, ids) {
   return { api, jobs };
 }
 
+/**
+ * The Pages runtime settings the OpenNext worker needs (nodejs_compat and a recent compatibility date). A Pages project made in the dashboard has
+ * neither, and the site then answers every page with a bare "Internal Server Error". Returns the PATCH body, or null when both environments are right.
+ */
+export function pagesRuntimePatch(project) {
+  const want = COMPAT.compatibility_date;
+  const patch = {};
+  for (const envName of ["production", "preview"]) {
+    const cur = project?.deployment_configs?.[envName] ?? {};
+    const flags = cur.compatibility_flags ?? [];
+    if (!flags.includes("nodejs_compat") || !cur.compatibility_date || cur.compatibility_date < want) {
+      patch[envName] = {
+        compatibility_date: !cur.compatibility_date || cur.compatibility_date < want ? want : cur.compatibility_date,
+        compatibility_flags: [...new Set([...flags, ...COMPAT.compatibility_flags])],
+      };
+    }
+  }
+  return Object.keys(patch).length ? { deployment_configs: patch } : null;
+}
+
 /** Build-time variables for the frontend (Next.js inlines NEXT_PUBLIC_* at build). */
 export function frontendBuildEnv(cfg) {
   return {
