@@ -23,7 +23,7 @@
   "devDependencies": {
     "concurrently": "^10.1.0",
     "typescript": "^7.0.2",
-    "wrangler": "^4.173.1"
+    "wrangler": "^4.176.0"
   },
   "overrides": {
     "hono": "^4.13.23"
