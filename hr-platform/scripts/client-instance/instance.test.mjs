@@ -264,6 +264,17 @@ test("demo names: full names, split first/last fields and demo emails move toget
   assert.throws(() => sourceReplacements({ frontend: { brand: { colors: { teal: "#466a2c" } } } }));
 });
 
+test("demo company: the main company becomes Wami-Agro; subsidiaries, ids and the vendor credit stay", () => {
+  const reps = sourceReplacements(loadInstanceConfig(ROOT, "wami"));
+  const same = `{ id: "COMP-SENRAB-UK", name: "Senrab UK Ltd" } { name: "Senrab Namibia" } "Senrab ConsulTech UK" "Senrab ConsulTech Namibia" "Senrab ConsulTech Ghana Hub" 'ScoReviewHR | a Senrab ConsulTech Multi-Framework'`;
+  assert.equal(applyReplacements(same, reps), same);
+  assert.equal(
+    applyReplacements(`{ id: "COMP-SENRAB-GH", name: "Senrab Holdings" } "Company: Senrab ConsulTech (45)" "Senrab ConsulTech's" "Senrab Cycle"`, reps),
+    `{ id: "COMP-SENRAB-GH", name: "Wami-Agro" } "Company: Wami-Agro (45)" "Wami-Agro's" "Wami-Agro Cycle"`,
+  );
+  assert.throws(() => sourceReplacements({ frontend: { demoCompany: { from: [], to: "X" } } }));
+});
+
 test("the Pages deploy serves the client's logo as a file instead of passing it to the app, which answers 404", () => {
   const script = readFileSync(resolve(ROOT, "apps", "hr-frontend", "scripts", "deploy-pages-staging.cjs"), "utf8");
   const folder = CLIENT_LOGO_PATH.slice(0, CLIENT_LOGO_PATH.lastIndexOf("/") + 1);

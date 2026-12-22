@@ -75,7 +75,7 @@ export function loadInstanceConfig(root, instance) {
     if (!/^[a-z0-9-]+\/[a-z0-9-]+\.png$/.test(logo)) throw new Error("frontend.brand.logo must be <folder>/<name>.png under deploy/instances");
     statSync(join(root, "deploy", "instances", logo));
   }
-  sourceReplacements(cfg); // validates demoPeople and brand.colors
+  sourceReplacements(cfg); // validates demoPeople, demoCompany and brand.colors
   return cfg;
 }
 
@@ -173,7 +173,8 @@ const HEX_RE = /^#[0-9a-fA-F]{6}$/;
 
 /**
  * Text replacements for an instance build of the frontend source: the client's colours in place of the accent palette, and (demoPeople) the client's
- * people in place of sample people on the demo screens. Each entry is [RegExp, replacement]. The build applies them to a copy that is restored after.
+ * people in place of sample people on the demo screens, and (demoCompany) the client's name in place of the sample main company, leaving the names in
+ * "keep" (its subsidiaries, the vendor's credit) alone. Each entry is [RegExp, replacement]. The build applies them to a copy that is restored after.
  */
 export function sourceReplacements(cfg) {
   const reps = [];
@@ -190,6 +191,15 @@ export function sourceReplacements(cfg) {
     ]);
     const local = (first, last) => `${first.split(" ")[0]}.${last}`.toLowerCase();
     reps.push([new RegExp(`\\b${escapeRe(local(fFirst, fLast))}@`, "gi"), `${local(tFirst, tLast)}@`]);
+  }
+  const company = cfg.frontend.demoCompany;
+  if (company) {
+    const { from = [], to = "", keep = [] } = company;
+    if (!from.length || !to.trim() || [...from, ...keep].some((n) => !String(n).trim())) throw new Error("demoCompany needs from (a list of names) and to");
+    // Kept names are matched first, longest first, so "Senrab" can be renamed without touching "Senrab Namibia".
+    const alt = (names) => [...names].sort((a, b) => b.length - a.length).map(escapeRe).join("|");
+    const pattern = keep.length ? `\\b(?:(${alt(keep)})|(?:${alt(from)}))\\b` : `\\b()(?:${alt(from)})\\b`;
+    reps.push([new RegExp(pattern, "g"), (_match, kept) => kept || to]);
   }
   for (const [from, to] of Object.entries(cfg.frontend.brand?.colors ?? {})) {
     if (!HEX_RE.test(from) || !HEX_RE.test(to)) throw new Error(`brand.colors entries must be #rrggbb: ${from} -> ${to}`);

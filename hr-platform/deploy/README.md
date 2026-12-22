@@ -56,7 +56,7 @@ Locally, the same commands run with those secrets as environment variables: `nod
 
 ### Branding and demo names
 
-`frontend.brand` in the instance file gives the client's name, logo (a PNG under `deploy/instances/`) and a colour map. The deploy builds with the accent palette and swaps each mapped colour, so the live site's colours never change. `frontend.demoPeople` renames sample people on the demo screens (full names, split first/last fields and demo emails). Both are applied to the checkout only for the build and put back afterwards. The product name stays "ScoReview HR".
+`frontend.brand` in the instance file gives the client's name, logo (a PNG under `deploy/instances/`) and a colour map. The deploy builds with the accent palette and swaps each mapped colour, so the live site's colours never change. `frontend.demoPeople` renames sample people on the demo screens (full names, split first/last fields and demo emails). `frontend.demoCompany` renames the sample main company to `to` wherever a name in `from` appears, except inside the names in `keep` (its subsidiaries and the vendor's credit). All of these are applied to the checkout only for the build and put back afterwards. The product name stays "ScoReview HR".
 
 ### Christmas theme
 
