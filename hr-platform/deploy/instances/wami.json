@@ -1,5 +1,5 @@
 {
-  "$comment": "Client trial instance at wami.bscscoreview.com. Non-secret settings only; secrets live in the GitHub environment 'wami'. See deploy/README.md. keepSampleData: pkb chose (15 Dec 2026) to keep the sample data. Database: Neon project Wami (lively-glitter-10095034), branch from scoreperf-setup. demoPeople: pkb chose (15 Dec 2026) to show Wami's leadership (wamiagro.com/about/team) on the demo screens: HR Head, CEO, COO, CFO.",
+  "$comment": "Client trial instance at wami.bscscoreview.com. Non-secret settings only; secrets live in the GitHub environment 'wami'. See deploy/README.md. keepSampleData: pkb chose (15 Dec 2026) to keep the sample data. Database: Neon project Wami (lively-glitter-10095034), branch from scoreperf-setup. demoPeople: pkb chose (15 Dec 2026) to show Wami's leadership (wamiagro.com/about/team) on the demo screens: HR Head, CEO, COO, CFO. demoCompany: pkb chose (22 Dec 2026) to show Wami-Agro as the main company and keep the sample subsidiaries' names.",
   "instance": "wami",
   "pagesProject": "wami",
   "frontendDomain": "wami.bscscoreview.com",
@@ -33,6 +33,19 @@
         "#4f9a88": "#7ea35a",
         "#38bdf8": "#8dc63f"
       }
+    },
+    "demoCompany": {
+      "from": ["Senrab Holdings", "Senrab ConsulTech Ltd", "Senrab ConsulTech", "SENRAB CONSULTECH", "Senrab"],
+      "to": "Wami-Agro",
+      "keep": [
+        "Senrab UK Ltd",
+        "Senrab Namibia",
+        "Senrab ConsulTech UK",
+        "Senrab ConsulTech Namibia",
+        "Senrab ConsulTech Ghana Hub",
+        "Senrab Heights",
+        "a Senrab ConsulTech Multi-Framework"
+      ]
     },
     "demoPeople": [
       {
