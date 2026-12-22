@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { colors, typography, radii, shadows } from "../../../design-system/tokens";
 import { API_BASE } from "../../../lib/session";
 import { LoginBackground } from "../../../components/auth/LoginBackground";
+import { ChristmasScene, SeasonGreeting } from "../../../components/seasonal/Christmas";
 
 // Landing page for the emailed link: /login/verify#token=...
 // The token is in the fragment, so it never reaches a server log or a Referer header. It is read once,
@@ -64,7 +65,9 @@ export default function VerifyPage() {
       }}
     >
       <LoginBackground />
+      <ChristmasScene />
       <div style={{ position: "relative", zIndex: 1, width: "100%", maxWidth: "420px", backgroundColor: colors.surface, border: `1px solid ${colors.border}`, borderRadius: radii.lg, boxShadow: shadows.lg, padding: "2rem" }}>
+        <SeasonGreeting />
         {state === "working" ? (
           <p role="status" style={{ margin: 0, fontSize: typography.sizes.sm, color: colors.textSecondary }}>
             Signing you in…

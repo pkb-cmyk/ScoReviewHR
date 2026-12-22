@@ -160,6 +160,8 @@ export function frontendBuildEnv(cfg) {
     NEXT_PUBLIC_ACCENT_PALETTE: cfg.frontend.brand ? "1" : "",
     NEXT_PUBLIC_CLIENT_NAME: cfg.frontend.brand?.clientName ?? "",
     NEXT_PUBLIC_CLIENT_LOGO: cfg.frontend.brand?.logo ? CLIENT_LOGO_PATH : "",
+    // "" follows the calendar (on from 1 December to 6 January); "off" or "christmas" fixes it for this client.
+    NEXT_PUBLIC_SEASONAL_THEME: cfg.frontend.seasonalTheme ?? "",
   };
 }
 
