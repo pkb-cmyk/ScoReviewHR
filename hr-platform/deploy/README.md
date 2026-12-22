@@ -58,6 +58,10 @@ Locally, the same commands run with those secrets as environment variables: `nod
 
 `frontend.brand` in the instance file gives the client's name, logo (a PNG under `deploy/instances/`) and a colour map. The deploy builds with the accent palette and swaps each mapped colour, so the live site's colours never change. `frontend.demoPeople` renames sample people on the demo screens (full names, split first/last fields and demo emails). Both are applied to the checkout only for the build and put back afterwards. The product name stays "ScoReview HR".
 
+### Christmas theme
+
+Every site, client instances included, shows a Christmas look (sign-in pages, header and navigation) from 1 December to 6 January, by the reader's own calendar. Each person can hide it from the sign-in page or their profile menu. To keep a client's site plain all year, set `frontend.seasonalTheme` to `"off"` in its instance file and deploy; `"christmas"` keeps it on for a preview. The live site uses the build variable `NEXT_PUBLIC_SEASONAL_THEME` with the same values. A client instance keeps its own brand colours.
+
 ### Cron triggers and the Workers Free plan
 
 The Free plan allows 5 cron triggers per account, and the live jobs Worker already uses some of them. An instance with `"singleCron": true` (wami has it) registers one hourly trigger and sets `CRON_MODE=single`; that trigger runs the hourly scanners every hour, celebrations at 06:00 UTC, the daily digest at 08:00 and the weekly digest at 09:00 on Mondays, the same times as the four separate triggers. On Workers Paid you can drop the flag and get four triggers. A re-run is safe: provisioning finds what exists, the migration ledger skips applied migrations, and bootstrap refuses an email that already exists.

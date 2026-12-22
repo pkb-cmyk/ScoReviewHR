@@ -5,6 +5,7 @@ import { colors, typography, radii, shadows } from "../../design-system/tokens";
 import { Button } from "../../design-system/Button";
 import { API_BASE } from "../../lib/session";
 import { CLIENT_LOGO, CLIENT_NAME } from "../../config/brand";
+import { ChristmasScene, SantaHat, SeasonGreeting, SeasonToggle } from "../../components/seasonal/Christmas";
 
 // Sign-in screen. Reviewers give their details, which are recorded in the background, then go straight to the demo
 // persona picker. The email sign-in link stays available as a second option.
@@ -74,10 +75,12 @@ export default function LoginPage() {
 
   return (
     <main
+      className="xm-over-scene"
       style={{
         position: "relative",
         minHeight: "100vh",
         display: "flex",
+        flexDirection: "column",
         alignItems: "center",
         justifyContent: "center",
         padding: "1.5rem",
@@ -85,15 +88,18 @@ export default function LoginPage() {
         fontFamily: typography.fontFamily,
       }}
     >
-      <div style={{ position: "relative", zIndex: 1, width: "100%", maxWidth: "440px", backgroundColor: colors.surface, border: `1px solid ${colors.border}`, borderRadius: radii.lg, boxShadow: shadows.lg, padding: "2rem" }}>
+      <ChristmasScene />
+      <div style={{ position: "relative", zIndex: 1, width: "100%", maxWidth: "440px", backgroundColor: colors.surface, border: `1px solid ${colors.border}`, borderRadius: radii.lg, boxShadow: shadows.lg, padding: "2rem", boxSizing: "border-box" }}>
+        <SeasonGreeting />
         {CLIENT_LOGO && (
           <div style={{ display: "flex", justifyContent: "center", marginBottom: "1.25rem" }}>
             <img src={CLIENT_LOGO} alt={CLIENT_NAME || "Client logo"} style={{ maxHeight: "44px", maxWidth: "220px", objectFit: "contain" }} />
           </div>
         )}
         <div style={{ display: "flex", alignItems: "center", gap: "0.7rem", marginBottom: "1.5rem" }}>
-          <div style={{ width: "36px", height: "36px", borderRadius: radii.md, backgroundColor: colors.indigoAccent, color: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: "14px" }}>
+          <div className="xm-mark" style={{ width: "36px", height: "36px", borderRadius: radii.md, backgroundColor: `var(--season-accent, ${colors.indigoAccent})`, color: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: "14px" }}>
             SR
+            <SantaHat />
           </div>
           <div>
             <div style={{ fontSize: "16px", fontWeight: typography.weights.semibold, color: colors.textPrimary }}>ScoReview HR</div>
@@ -147,7 +153,7 @@ export default function LoginPage() {
                 {error}
               </p>
             )}
-            <Button variant="primary" size="md" type="submit" disabled={status === "sending"} style={{ width: "100%", backgroundColor: colors.indigoAccent, borderColor: colors.indigoAccent }}>
+            <Button variant="primary" size="md" type="submit" disabled={status === "sending"} style={{ width: "100%", backgroundColor: `var(--season-accent, ${colors.indigoAccent})`, borderColor: `var(--season-accent, ${colors.indigoAccent})` }}>
               {status === "sending" ? "Opening the demo…" : "Continue to the demo"}
             </Button>
           </form>
@@ -165,6 +171,7 @@ export default function LoginPage() {
           <a href="/?demo=1" style={{ color: colors.textMuted, fontWeight: typography.weights.regular, textDecoration: "underline", textUnderlineOffset: "2px" }}>Skip to the demo personas</a>
         </p>
       </div>
+      <SeasonToggle className="xm-toggle xm-toggle-corner" />
     </main>
   );
 }

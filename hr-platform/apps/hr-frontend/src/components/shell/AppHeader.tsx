@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { colors, typography, radii, shadows, surfaceAccent, SurfaceKind } from "../../design-system/tokens";
 import { Button } from "../../design-system/Button";
 import { Icons } from "../../design-system/Icons";
+import { HeaderLights, SeasonGreeting } from "../seasonal/Christmas";
 import { ProfileMenu } from "../common/ProfileMenu";
 import { ContextSwitcher } from "../common/ContextSwitcher";
 import { NotificationBell } from "../modules/NotificationCenterBell";
@@ -356,6 +357,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           </span>
         </button>
 
+        <SeasonGreeting compact />
+
         {/* Right: Experience Context Switcher & Actions */}
         <div
           style={{
@@ -511,8 +514,8 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
               aria-label="Create or jump to quick action"
               onClick={() => setShowQuickMenu((prev) => !prev)}
               style={{
-                backgroundColor: colors.indigoAccent,
-                borderColor: colors.indigoAccent,
+                backgroundColor: `var(--season-accent, ${colors.indigoAccent})`,
+                borderColor: `var(--season-accent, ${colors.indigoAccent})`,
               }}
             >
               <span style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
@@ -603,6 +606,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
             />
           )}
         </div>
+        <HeaderLights />
       </header>
     </>
   );
