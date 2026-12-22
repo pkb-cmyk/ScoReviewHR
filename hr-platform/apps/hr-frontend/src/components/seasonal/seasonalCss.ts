@@ -74,8 +74,9 @@ ${ON} main.xm-over-scene { padding-top: 3.25rem !important; }
 
 /* Navigation rails: snowflakes, a berry marker on the open page. Badges and context colours are left alone. */
 ${ON} .sc-sidebar, ${ON} .ps-nav { background-image: ${RAIL_SNOW}; }
-${ON} .sc-sidebar button[aria-current="page"], ${ON} .ps-nav-btn[aria-current="page"] {
-  background-color: var(--xm-berry) !important; border-left-color: #f5b83d !important; }
+${ON} .sc-sidebar button[aria-current="page"] { background-color: var(--xm-berry) !important; border-left-color: #f5b83d !important; }
+/* This menu can mark several entries as open at once (they share a screen), so it gets the gold edge without the red fill. */
+${ON} .ps-nav-btn[aria-current="page"] { border-left-color: #f5b83d; }
 ${ON} .sc-sidebar button[aria-current="page"] svg { stroke: #ffffff; }
 ${ON} .ps-header { position: relative; }
 @media (max-width: 1279px) { .xm-header-pill { display: none !important; } }
