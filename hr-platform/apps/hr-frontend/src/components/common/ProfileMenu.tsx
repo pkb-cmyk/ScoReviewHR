@@ -4,6 +4,7 @@ import { Icons } from "../../design-system/Icons";
 import { UserAvatar } from "./UserAvatar";
 import { PhotoUploadButton } from "./PhotoUploadButton";
 import type { ModuleViewKey, UserPersona } from "../shell/AppSidebar";
+import { SeasonToggle } from "../seasonal/Christmas";
 
 interface ProfileMenuProps {
   user: { name: string; email: string; role: string; avatarText: string };
@@ -100,6 +101,7 @@ export const ProfileMenu: React.FC<ProfileMenuProps> = ({ user, persona, photoUr
             <Icons.Settings size={14} color={colors.textMuted} />
             <span>{persona === "employee" ? "Bank & tax settings" : "Settings"}</span>
           </button>
+          <SeasonToggle role="menuitem" style={{ ...itemStyle, paddingLeft: "calc(0.85rem + 14px + 0.6rem)" }} />
           <button
             type="button"
             role="menuitem"

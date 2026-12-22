@@ -5,6 +5,7 @@ import { colors, typography, radii, shadows } from "../../design-system/tokens";
 import { Icons } from "../../design-system/Icons";
 import { Button } from "../../design-system/Button";
 import { UserPersona } from "../shell/AppSidebar";
+import { ChristmasScene, HeaderLights, SantaHat, SeasonGreeting, SeasonToggle } from "../seasonal/Christmas";
 
 export interface AuthenticatedUser {
   id: string;
@@ -77,6 +78,10 @@ export const PRESET_USERS: AuthenticatedUser[] = [
   },
 ];
 
+// The seasonal theme can swap the accent; without it these are the normal brand colours.
+const accent = `var(--season-accent, ${colors.indigoAction})`;
+const accentSoft = `var(--season-accent-soft, ${colors.indigoSubtle})`;
+
 interface LoginPageProps {
   onLoginSuccess: (user: AuthenticatedUser) => void;
 }
@@ -105,7 +110,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
   return (
     <div
+      className="xm-over-scene"
       style={{
+        position: "relative",
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
@@ -113,9 +120,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
         fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
     >
+      <ChristmasScene />
       {/* Top Brand Banner */}
       <header
         style={{
+          position: "relative",
+          zIndex: 1,
           height: "64px",
           borderBottom: `1px solid ${colors.border}`,
           backgroundColor: colors.surface,
@@ -127,11 +137,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
       >
         <div style={{ display: "flex", alignItems: "center", gap: "0.75rem" }}>
           <div
+            className="xm-mark"
             style={{
               width: "36px",
               height: "36px",
               borderRadius: radii.md,
-              backgroundColor: colors.indigoPrimary,
+              backgroundColor: `var(--season-accent, ${colors.indigoPrimary})`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -142,6 +153,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             }}
           >
             SR
+            <SantaHat />
           </div>
           <div>
             <div style={{ fontSize: "16px", fontWeight: 700, color: colors.textPrimary, letterSpacing: "-0.02em" }}>
@@ -150,12 +162,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             <div style={{ fontSize: "11px", color: colors.textMuted }}>Enterprise System of Intelligence</div>
           </div>
         </div>
-
+        <HeaderLights />
       </header>
 
       {/* Main Content Form */}
       <main
         style={{
+          position: "relative",
+          zIndex: 1,
           flex: 1,
           display: "flex",
           alignItems: "center",
@@ -174,6 +188,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             padding: "2.25rem 2rem",
           }}
         >
+          <SeasonGreeting />
           {/* Card Title & Lock Badge */}
           <div style={{ textAlign: "center", marginBottom: "1.75rem" }}>
             <div
@@ -181,15 +196,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                 width: "48px",
                 height: "48px",
                 borderRadius: radii.full,
-                backgroundColor: colors.indigoSubtle,
-                color: colors.indigoAction,
+                backgroundColor: accentSoft,
+                color: accent,
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
                 marginBottom: "0.75rem",
               }}
             >
-              <Icons.Lock size={22} color={colors.indigoAction} />
+              <Icons.Lock size={22} color={accent} />
             </div>
             <h1 style={{ fontSize: "20px", fontWeight: 700, color: colors.textPrimary, margin: "0 0 0.35rem 0" }}>
               Sign in to ScoReview HR
@@ -215,8 +230,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                     style={{
                       padding: "0.6rem 0.65rem",
                       borderRadius: radii.md,
-                      border: `1px solid ${isSelected ? colors.indigoAction : colors.border}`,
-                      backgroundColor: isSelected ? colors.indigoSubtle : "#ffffff",
+                      border: `1px solid ${isSelected ? accent : colors.border}`,
+                      backgroundColor: isSelected ? accentSoft : "#ffffff",
                       cursor: "pointer",
                       textAlign: "left",
                       display: "flex",
@@ -230,7 +245,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                         width: "28px",
                         height: "28px",
                         borderRadius: "50%",
-                        backgroundColor: isSelected ? colors.indigoAction : colors.surfaceSubtle,
+                        backgroundColor: isSelected ? accent : colors.surfaceSubtle,
                         color: isSelected ? "#ffffff" : colors.textPrimary,
                         fontSize: "11px",
                         fontWeight: 700,
@@ -246,7 +261,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                       <div style={{ fontSize: "12px", fontWeight: 600, color: colors.textPrimary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                         {user.name}
                       </div>
-                      <div style={{ fontSize: "10px", color: isSelected ? colors.indigoDark : colors.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      <div style={{ fontSize: "10px", color: isSelected ? `var(--season-accent, ${colors.indigoDark})` : colors.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                         {user.role}
                       </div>
                     </div>
@@ -295,7 +310,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                     e.preventDefault();
                     alert("Self-service password reset email sent to your enterprise directory inbox.");
                   }}
-                  style={{ fontSize: "11px", color: colors.indigoAction, textDecoration: "none", fontWeight: 500 }}
+                  style={{ fontSize: "11px", color: accent, textDecoration: "none", fontWeight: 500 }}
                 >
                   Forgot password?
                 </a>
@@ -345,7 +360,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  style={{ accentColor: colors.indigoAction }}
+                  style={{ accentColor: accent }}
                 />
                 <span>Remember this session</span>
               </label>
@@ -357,8 +372,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
               size="md"
               style={{
                 width: "100%",
-                backgroundColor: colors.indigoAccent,
-                borderColor: colors.indigoAccent,
+                backgroundColor: `var(--season-accent, ${colors.indigoAccent})`,
+                borderColor: `var(--season-accent, ${colors.indigoAccent})`,
                 padding: "0.75rem",
                 fontWeight: 600,
                 fontSize: typography.sizes.sm,
@@ -429,6 +444,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
       {/* Security & Statutory Compliance Footer */}
       <footer
         style={{
+          position: "relative",
+          zIndex: 1,
           borderTop: `1px solid ${colors.border}`,
           backgroundColor: colors.surface,
           padding: "1rem 2rem",
@@ -452,7 +469,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
           <span>256-Bit TLS Encryption</span>
         </div>
 
-        <div style={{ display: "flex", gap: "1rem" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
+          <SeasonToggle className="xm-toggle" />
           <span>Hubs: Accra (GH) • London (UK)</span>
         </div>
       </footer>

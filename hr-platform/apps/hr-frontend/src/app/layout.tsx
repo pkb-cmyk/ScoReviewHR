@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import React from 'react';
+import { SEASONAL_CSS } from '../components/seasonal/seasonalCss';
+import { SEASON_MODE, seasonBootScript } from '../config/season';
 
 export const metadata: Metadata = {
   title: 'ScoReviewHR | a Senrab ConsulTech Multi-Framework Intelligent Appraisal Solution for Enterprise HRMS',
@@ -21,7 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <link rel="icon" type="image/png" sizes="32x32" href="/dede/dede-avatar-light-32.png" />
         <link rel="icon" type="image/png" sizes="48x48" href="/dede/dede-avatar-light-48.png" />
@@ -124,6 +126,9 @@ export default function RootLayout({
             }
           }
         `}</style>
+        <style>{SEASONAL_CSS}</style>
+        {/* Sets data-season on <html> before first paint; hence suppressHydrationWarning above. */}
+        <script dangerouslySetInnerHTML={{ __html: seasonBootScript(SEASON_MODE) }} />
       </head>
       <body
         style={{

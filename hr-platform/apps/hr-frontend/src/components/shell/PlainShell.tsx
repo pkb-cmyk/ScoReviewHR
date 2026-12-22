@@ -7,6 +7,7 @@ import { CLIENT_LOGO, CLIENT_NAME } from "../../config/brand";
 import { Icons } from "../../design-system/Icons";
 import { EXPERIENCE_META, type ExperienceContext, type UserContextTuple } from "../../domain/orgCore";
 import { ContextNotice, ContextSwitcher } from "../common/ContextSwitcher";
+import { HeaderLights, SantaHat, SeasonGreeting, SeasonToggle } from "../seasonal/Christmas";
 
 interface NavLeaf {
   id: string;
@@ -439,6 +440,7 @@ export const PlainShell: React.FC<PlainShellProps> = ({
             </span>
           </button>
         )}
+        <SeasonGreeting compact />
         <div className="ps-header-actions">
           {activeContext && onSelectContext && (
             <ContextSwitcher
@@ -554,6 +556,19 @@ export const PlainShell: React.FC<PlainShellProps> = ({
                   >
                     My Profile &amp; Bank/Tax Details
                   </button>
+                  <SeasonToggle
+                    role="menuitem"
+                    style={{
+                      width: "100%",
+                      textAlign: "left",
+                      padding: "0.5rem 0.85rem",
+                      border: "none",
+                      background: "transparent",
+                      fontSize: "12.5px",
+                      color: C.text,
+                      cursor: "pointer",
+                    }}
+                  />
                   <button
                     type="button"
                     role="menuitem"
@@ -580,6 +595,7 @@ export const PlainShell: React.FC<PlainShellProps> = ({
             )}
           </div>
         </div>
+        <HeaderLights />
       </header>
       {contextNotice && onDismissContextNotice && (
         <ContextNotice message={contextNotice} onDismiss={onDismissContextNotice} />
@@ -592,8 +608,9 @@ export const PlainShell: React.FC<PlainShellProps> = ({
         >
           <div className="ps-rail-top">
             <div className="ps-rail-brand">
-              <span className="ps-mark" aria-hidden="true">
+              <span className="ps-mark xm-mark" aria-hidden="true">
                 SR
+                <SantaHat size={22} />
               </span>
               {!collapsed && <span>ScoReview HR</span>}
             </div>

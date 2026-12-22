@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { colors, typography, radii } from "../../design-system/tokens";
 import { Icons } from "../../design-system/Icons";
 import { UserAvatar } from "../common/UserAvatar";
+import { SantaHat } from "../seasonal/Christmas";
 import { isViewEnabled } from "../../config/modules";
 import { resolveViewConfig } from "../../config/viewConfig";
 
@@ -538,7 +539,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         style={{
           width: isMobileViewport ? "260px" : isEffectiveCollapsed ? "68px" : "240px",
           maxWidth: isMobileViewport ? "85vw" : undefined,
-          backgroundColor: colors.indigoPrimary,
+          backgroundColor: `var(--season-rail, ${colors.indigoPrimary})`,
           color: colors.textInverse,
           display: "flex",
           flexDirection: "column",
@@ -575,11 +576,12 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
         >
           <div style={{ display: "flex", alignItems: "center", gap: "0.65rem", overflow: "hidden" }}>
             <div
+              className="xm-mark"
               style={{
                 width: "32px",
                 height: "32px",
                 borderRadius: radii.md,
-                backgroundColor: colors.indigoAction,
+                backgroundColor: `var(--season-accent, ${colors.indigoAction})`,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -592,6 +594,7 @@ export const AppSidebar: React.FC<AppSidebarProps> = ({
               }}
             >
               SC
+              <SantaHat size={24} />
             </div>
             {!isEffectiveCollapsed && (
               <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
