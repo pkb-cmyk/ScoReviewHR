@@ -2,9 +2,11 @@
 // disposable PostgreSQL database (they create and drop their own schemas inside it).
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  CLIENT_LOGO_PATH,
   LIVE_NAMES,
   assertInstanceName,
   bootstrapCompany,
@@ -260,4 +262,12 @@ test("demo names: full names, split first/last fields and demo emails move toget
   );
   assert.throws(() => sourceReplacements({ frontend: { demoPeople: [{ from: "Jemima", to: "Portia Nyarko" }] } }));
   assert.throws(() => sourceReplacements({ frontend: { brand: { colors: { teal: "#466a2c" } } } }));
+});
+
+test("the Pages deploy serves the client's logo as a file instead of passing it to the app, which answers 404", () => {
+  const script = readFileSync(resolve(ROOT, "apps", "hr-frontend", "scripts", "deploy-pages-staging.cjs"), "utf8");
+  const folder = CLIENT_LOGO_PATH.slice(0, CLIENT_LOGO_PATH.lastIndexOf("/") + 1);
+  const excluded = script.slice(script.indexOf("exclude: ["), script.indexOf("]", script.indexOf("exclude: [")));
+  assert.ok(excluded.includes(`"${folder}*"`), "in _routes.json");
+  assert.ok(script.includes(`startsWith("${folder}")`), "in the worker fallback");
 });
