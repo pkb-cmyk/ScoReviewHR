@@ -62,6 +62,8 @@ Locally, the same commands run with those secrets as environment variables: `nod
 
 Every site, client instances included, shows a Christmas look (sign-in pages, header and navigation) from 1 December to 6 January, by the reader's own calendar. Each person can hide it from the sign-in page or their profile menu. To keep a client's site plain all year, set `frontend.seasonalTheme` to `"off"` in its instance file and deploy; `"christmas"` keeps it on for a preview. The live site uses the build variable `NEXT_PUBLIC_SEASONAL_THEME` with the same values. A client instance keeps its own brand colours.
 
+Set `frontend.signInStyle` to `"monochrome"` to show a client's public pages (`/login`, `/login/verify` and the demo persona picker) in black, white and grey, with the client's accent on the primary button only. The client's logo is drawn in dark grey there (it needs a white or transparent background), and the Christmas look is left off those pages; the app behind sign-in is not affected. Leave it out for the normal look.
+
 ### Cron triggers and the Workers Free plan
 
 The Free plan allows 5 cron triggers per account, and the live jobs Worker already uses some of them. An instance with `"singleCron": true` (wami has it) registers one hourly trigger and sets `CRON_MODE=single`; that trigger runs the hourly scanners every hour, celebrations at 06:00 UTC, the daily digest at 08:00 and the weekly digest at 09:00 on Mondays, the same times as the four separate triggers. On Workers Paid you can drop the flag and get four triggers. A re-run is safe: provisioning finds what exists, the migration ledger skips applied migrations, and bootstrap refuses an email that already exists.
