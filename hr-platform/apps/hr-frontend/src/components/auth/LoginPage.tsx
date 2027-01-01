@@ -4,6 +4,8 @@ import React, { useState } from "react";
 import { colors, typography, radii, shadows } from "../../design-system/tokens";
 import { Icons } from "../../design-system/Icons";
 import { Button } from "../../design-system/Button";
+import { MONOCHROME_SIGN_IN } from "../../config/brand";
+import { focusStyles, pageVars, signIn } from "./signInPalette";
 import { UserPersona } from "../shell/AppSidebar";
 import { ChristmasScene, HeaderLights, SantaHat, SeasonGreeting, SeasonToggle } from "../seasonal/Christmas";
 
@@ -78,10 +80,6 @@ export const PRESET_USERS: AuthenticatedUser[] = [
   },
 ];
 
-// The seasonal theme can swap the accent; without it these are the normal brand colours.
-const accent = `var(--season-accent, ${colors.indigoAction})`;
-const accentSoft = `var(--season-accent-soft, ${colors.indigoSubtle})`;
-
 interface LoginPageProps {
   onLoginSuccess: (user: AuthenticatedUser) => void;
 }
@@ -112,11 +110,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
     <div
       className="xm-over-scene"
       style={{
+        ...pageVars,
         position: "relative",
         minHeight: "100vh",
         display: "flex",
         flexDirection: "column",
-        backgroundColor: colors.bgApp,
+        backgroundColor: signIn.page,
         fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
     >
@@ -127,7 +126,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
           position: "relative",
           zIndex: 1,
           height: "64px",
-          borderBottom: `1px solid ${colors.border}`,
+          borderBottom: `1px solid ${signIn.border}`,
           backgroundColor: colors.surface,
           display: "flex",
           alignItems: "center",
@@ -142,24 +141,24 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
               width: "36px",
               height: "36px",
               borderRadius: radii.md,
-              backgroundColor: `var(--season-accent, ${colors.indigoPrimary})`,
+              backgroundColor: signIn.markDeep,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
               color: "#ffffff",
               fontWeight: 800,
               fontSize: "15px",
-              boxShadow: "0 2px 4px rgba(30, 27, 75, 0.2)",
+              boxShadow: signIn.markShadow,
             }}
           >
             SR
             <SantaHat />
           </div>
           <div>
-            <div style={{ fontSize: "16px", fontWeight: 700, color: colors.textPrimary, letterSpacing: "-0.02em" }}>
+            <div style={{ fontSize: "16px", fontWeight: 700, color: signIn.title, letterSpacing: "-0.02em" }}>
               ScoReview HR
             </div>
-            <div style={{ fontSize: "11px", color: colors.textMuted }}>Enterprise System of Intelligence</div>
+            <div style={{ fontSize: "11px", color: signIn.muted }}>Enterprise System of Intelligence</div>
           </div>
         </div>
         <HeaderLights />
@@ -183,7 +182,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             maxWidth: "460px",
             backgroundColor: colors.surface,
             borderRadius: radii.lg,
-            border: `1px solid ${colors.border}`,
+            border: `1px solid ${signIn.border}`,
             boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.01)",
             padding: "2.25rem 2rem",
           }}
@@ -196,27 +195,27 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                 width: "48px",
                 height: "48px",
                 borderRadius: radii.full,
-                backgroundColor: accentSoft,
-                color: accent,
+                backgroundColor: signIn.iconTint,
+                color: signIn.icon,
                 display: "inline-flex",
                 alignItems: "center",
                 justifyContent: "center",
                 marginBottom: "0.75rem",
               }}
             >
-              <Icons.Lock size={22} color={accent} />
+              <Icons.Lock size={22} color={signIn.icon} />
             </div>
-            <h1 style={{ fontSize: "20px", fontWeight: 700, color: colors.textPrimary, margin: "0 0 0.35rem 0" }}>
+            <h1 style={{ fontSize: "20px", fontWeight: 700, color: signIn.title, margin: "0 0 0.35rem 0", ...focusStyles.headline }}>
               Sign in to ScoReview HR
             </h1>
-            <p style={{ fontSize: typography.sizes.xs, color: colors.textMuted, margin: 0 }}>
+            <p style={{ fontSize: typography.sizes.xs, color: signIn.muted, margin: 0, ...focusStyles.support }}>
               Calibrated performance management &amp; workforce intelligence
             </p>
           </div>
 
           {/* Quick Demo Persona Switcher */}
           <div style={{ marginBottom: "1.5rem" }}>
-            <label style={{ display: "block", fontSize: "11px", fontWeight: 600, color: colors.textMuted, marginBottom: "0.45rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+            <label style={{ display: "block", fontSize: "11px", fontWeight: 600, color: signIn.muted, marginBottom: "0.45rem", textTransform: "uppercase", letterSpacing: "0.05em" }}>
               Select Active Enterprise Persona
             </label>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.5rem" }}>
@@ -230,8 +229,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                     style={{
                       padding: "0.6rem 0.65rem",
                       borderRadius: radii.md,
-                      border: `1px solid ${isSelected ? accent : colors.border}`,
-                      backgroundColor: isSelected ? accentSoft : "#ffffff",
+                      border: `1px solid ${isSelected ? signIn.selectedBorder : signIn.control}`,
+                      backgroundColor: isSelected ? signIn.selectedFill : "#ffffff",
                       cursor: "pointer",
                       textAlign: "left",
                       display: "flex",
@@ -245,8 +244,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                         width: "28px",
                         height: "28px",
                         borderRadius: "50%",
-                        backgroundColor: isSelected ? accent : colors.surfaceSubtle,
-                        color: isSelected ? "#ffffff" : colors.textPrimary,
+                        backgroundColor: isSelected ? signIn.selectedAvatar : MONOCHROME_SIGN_IN ? signIn.border : colors.surfaceSubtle,
+                        color: isSelected ? "#ffffff" : signIn.title,
                         fontSize: "11px",
                         fontWeight: 700,
                         display: "flex",
@@ -258,10 +257,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                       {initialsOf(user.name) || user.avatarText}
                     </div>
                     <div style={{ minWidth: 0, flex: 1 }}>
-                      <div style={{ fontSize: "12px", fontWeight: 600, color: colors.textPrimary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      <div style={{ fontSize: "12px", fontWeight: 600, color: signIn.title, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                         {user.name}
                       </div>
-                      <div style={{ fontSize: "10px", color: isSelected ? `var(--season-accent, ${colors.indigoDark})` : colors.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      <div style={{ fontSize: "10px", color: isSelected ? signIn.selectedText : signIn.muted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                         {user.role}
                       </div>
                     </div>
@@ -274,7 +273,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
           {/* Main Form */}
           <form onSubmit={handleSubmit}>
             <div style={{ marginBottom: "1rem" }}>
-              <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: colors.textSecondary, marginBottom: "0.35rem" }}>
+              <label style={{ display: "block", fontSize: "12px", fontWeight: 600, color: signIn.body, marginBottom: "0.35rem" }}>
                 Work Email Address
               </label>
               <div style={{ position: "relative" }}>
@@ -287,21 +286,21 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                     width: "100%",
                     padding: "0.65rem 0.85rem",
                     borderRadius: radii.md,
-                    border: `1px solid ${colors.borderStrong}`,
+                    border: `1px solid ${signIn.controlStrong}`,
                     fontSize: typography.sizes.sm,
-                    color: colors.textPrimary,
+                    color: signIn.title,
                     outline: "none",
                     boxSizing: "border-box",
                   }}
                   onFocus={(e) => (e.currentTarget.style.borderColor = colors.borderFocus)}
-                  onBlur={(e) => (e.currentTarget.style.borderColor = colors.borderStrong)}
+                  onBlur={(e) => (e.currentTarget.style.borderColor = signIn.controlStrong)}
                 />
               </div>
             </div>
 
             <div style={{ marginBottom: "1.25rem" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }}>
-                <label style={{ fontSize: "12px", fontWeight: 600, color: colors.textSecondary }}>
+                <label style={{ fontSize: "12px", fontWeight: 600, color: signIn.body }}>
                   Password
                 </label>
                 <a
@@ -310,7 +309,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                     e.preventDefault();
                     alert("Self-service password reset email sent to your enterprise directory inbox.");
                   }}
-                  style={{ fontSize: "11px", color: accent, textDecoration: "none", fontWeight: 500 }}
+                  style={{ fontSize: "11px", color: signIn.link, textDecoration: MONOCHROME_SIGN_IN ? "underline" : "none", fontWeight: 500 }}
                 >
                   Forgot password?
                 </a>
@@ -325,14 +324,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                     width: "100%",
                     padding: "0.65rem 2.5rem 0.65rem 0.85rem",
                     borderRadius: radii.md,
-                    border: `1px solid ${colors.borderStrong}`,
+                    border: `1px solid ${signIn.controlStrong}`,
                     fontSize: typography.sizes.sm,
-                    color: colors.textPrimary,
+                    color: signIn.title,
                     outline: "none",
                     boxSizing: "border-box",
                   }}
                   onFocus={(e) => (e.currentTarget.style.borderColor = colors.borderFocus)}
-                  onBlur={(e) => (e.currentTarget.style.borderColor = colors.borderStrong)}
+                  onBlur={(e) => (e.currentTarget.style.borderColor = signIn.controlStrong)}
                 />
                 <button
                   type="button"
@@ -346,7 +345,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                     border: "none",
                     cursor: "pointer",
                     fontSize: "11px",
-                    color: colors.textMuted,
+                    color: signIn.muted,
                   }}
                 >
                   {showPassword ? "Hide" : "Show"}
@@ -355,12 +354,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             </div>
 
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: "1.5rem" }}>
-              <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer", fontSize: "12px", color: colors.textSecondary }}>
+              <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", cursor: "pointer", fontSize: "12px", color: signIn.body }}>
                 <input
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) => setRememberMe(e.target.checked)}
-                  style={{ accentColor: accent }}
+                  style={{ accentColor: signIn.checkbox }}
                 />
                 <span>Remember this session</span>
               </label>
@@ -372,11 +371,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
               size="md"
               style={{
                 width: "100%",
-                backgroundColor: `var(--season-accent, ${colors.indigoAccent})`,
-                borderColor: `var(--season-accent, ${colors.indigoAccent})`,
+                backgroundColor: signIn.action,
+                borderColor: signIn.action,
                 padding: "0.75rem",
                 fontWeight: 600,
                 fontSize: typography.sizes.sm,
+                ...focusStyles.primary,
               }}
               disabled={isSubmitting}
             >
@@ -389,8 +389,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
           {/* Single Sign On Separator */}
           <div style={{ position: "relative", margin: "1.75rem 0", textAlign: "center" }}>
-            <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: "1px", backgroundColor: colors.border }} />
-            <span style={{ position: "relative", backgroundColor: colors.surface, padding: "0 0.75rem", fontSize: "11px", color: colors.textMuted, textTransform: "uppercase" }}>
+            <div style={{ position: "absolute", top: "50%", left: 0, right: 0, height: "1px", backgroundColor: signIn.border }} />
+            <span style={{ position: "relative", backgroundColor: colors.surface, padding: "0 0.75rem", fontSize: "11px", color: signIn.muted, textTransform: "uppercase" }}>
               Or authenticate with SSO
             </span>
           </div>
@@ -403,11 +403,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
               style={{
                 padding: "0.55rem",
                 borderRadius: radii.md,
-                border: `1px solid ${colors.border}`,
+                border: `1px solid ${signIn.control}`,
                 backgroundColor: "#ffffff",
                 fontSize: "11px",
                 fontWeight: 600,
-                color: colors.textSecondary,
+                color: signIn.body,
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center",
@@ -423,11 +423,11 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
               style={{
                 padding: "0.55rem",
                 borderRadius: radii.md,
-                border: `1px solid ${colors.border}`,
+                border: `1px solid ${signIn.control}`,
                 backgroundColor: "#ffffff",
                 fontSize: "11px",
                 fontWeight: 600,
-                color: colors.textSecondary,
+                color: signIn.body,
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center",
@@ -446,14 +446,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
         style={{
           position: "relative",
           zIndex: 1,
-          borderTop: `1px solid ${colors.border}`,
+          borderTop: `1px solid ${signIn.border}`,
           backgroundColor: colors.surface,
           padding: "1rem 2rem",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
           fontSize: "11px",
-          color: colors.textMuted,
+          color: signIn.muted,
           flexWrap: "wrap",
           gap: "1rem",
         }}
@@ -462,7 +462,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
           <span>© 2026 ScoReview HR Inc. All rights reserved.</span>
           <span>•</span>
           <span style={{ display: "flex", alignItems: "center", gap: "0.3rem" }}>
-            <Icons.ShieldCheck size={13} color={colors.emeraldDark} />
+            <Icons.ShieldCheck size={13} color={signIn.statusIcon} />
             <span>Role-based access control</span>
           </span>
           <span>•</span>
