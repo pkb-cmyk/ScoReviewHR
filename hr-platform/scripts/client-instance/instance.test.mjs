@@ -246,6 +246,8 @@ test("wami branding: Wami colours and logo, product name kept, live palette unto
   assert.equal(env.NEXT_PUBLIC_ACCENT_PALETTE, "1");
   assert.equal(env.NEXT_PUBLIC_CLIENT_NAME, "WamiAgro");
   assert.equal(env.NEXT_PUBLIC_CLIENT_LOGO, "/brand/client-logo.png");
+  assert.equal(env.NEXT_PUBLIC_SIGN_IN_STYLE, "monochrome");
+  assert.equal(frontendBuildEnv({ ...cfg, frontend: { ...cfg.frontend, signInStyle: undefined } }).NEXT_PUBLIC_SIGN_IN_STYLE, "");
   const reps = sourceReplacements(cfg);
   const out = applyReplacements(`accent: "#0f5c4d", rail: "#0D3B33", live: "#4338ca", name: "ScoReview HR"`, reps);
   assert.equal(out, `accent: "#466a2c", rail: "#2f4a1d", live: "#4338ca", name: "ScoReview HR"`);

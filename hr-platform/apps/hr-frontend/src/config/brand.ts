@@ -11,3 +11,6 @@ export const CLIENT_NAME = (process.env.NEXT_PUBLIC_CLIENT_NAME ?? "").trim();
 
 /** Path of the client's logo under public/, e.g. "/brand/client-logo.png". Empty on the live site. */
 export const CLIENT_LOGO = (process.env.NEXT_PUBLIC_CLIENT_LOGO ?? "").trim();
+
+/** Public pages in black, white and grey, with the accent on the primary button only. Off unless an instance asks for it. */
+export const MONOCHROME_SIGN_IN = process.env.NEXT_PUBLIC_SIGN_IN_STYLE === "monochrome";
