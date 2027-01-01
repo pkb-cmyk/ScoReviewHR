@@ -70,6 +70,8 @@ export function loadInstanceConfig(root, instance) {
   if (!cfg.frontend?.enabledModules || cfg.frontend.enabledModules.trim() === "all") {
     throw new Error("frontend.enabledModules must be an explicit list for a client instance, not all");
   }
+  const signInStyle = cfg.frontend.signInStyle;
+  if (signInStyle !== undefined && signInStyle !== "monochrome") throw new Error(`frontend.signInStyle must be "monochrome" or left out: ${signInStyle}`);
   const logo = cfg.frontend.brand?.logo;
   if (logo !== undefined) {
     if (!/^[a-z0-9-]+\/[a-z0-9-]+\.png$/.test(logo)) throw new Error("frontend.brand.logo must be <folder>/<name>.png under deploy/instances");
@@ -160,6 +162,8 @@ export function frontendBuildEnv(cfg) {
     NEXT_PUBLIC_ACCENT_PALETTE: cfg.frontend.brand ? "1" : "",
     NEXT_PUBLIC_CLIENT_NAME: cfg.frontend.brand?.clientName ?? "",
     NEXT_PUBLIC_CLIENT_LOGO: cfg.frontend.brand?.logo ? CLIENT_LOGO_PATH : "",
+    // "monochrome": sign-in pages in black, white and grey, with the accent on the primary button only.
+    NEXT_PUBLIC_SIGN_IN_STYLE: cfg.frontend.signInStyle ?? "",
     // "" follows the calendar (on from 1 December to 6 January); "off" or "christmas" fixes it for this client.
     NEXT_PUBLIC_SEASONAL_THEME: cfg.frontend.seasonalTheme ?? "",
   };

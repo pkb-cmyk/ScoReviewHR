@@ -15,6 +15,7 @@
     "enabledModules": "my_leave,time_and_leave,objectives,my_performance,performance_pms,performance_setup,my_profile,workforce_directory,company_setup,organogram,employee_settings",
     "enabledFeatures": "",
     "shell": "plain",
+    "signInStyle": "monochrome",
     "brand": {
       "$comment": "WamiAgro colours sampled from wamiagro.com (15 Dec 2026); logo cropped from its header. Keys are the accent palette's colours, values Wami's.",
       "clientName": "WamiAgro",
