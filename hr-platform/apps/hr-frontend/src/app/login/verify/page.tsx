@@ -72,9 +72,9 @@ export default function VerifyPage() {
       }}
     >
       {!MONOCHROME_SIGN_IN && <LoginBackground />}
-      {!MONOCHROME_SIGN_IN && <ChristmasScene />}
+      <ChristmasScene />
       <div style={{ position: "relative", zIndex: 1, width: "100%", maxWidth: "420px", backgroundColor: colors.surface, border: `1px solid ${signIn.border}`, borderRadius: radii.lg, boxShadow: shadows.lg, padding: "2rem" }}>
-        {!MONOCHROME_SIGN_IN && <SeasonGreeting />}
+        <SeasonGreeting />
         {state === "working" ? (
           <p role="status" style={{ margin: 0, fontSize: typography.sizes.sm, color: signIn.body }}>
             Signing you in…

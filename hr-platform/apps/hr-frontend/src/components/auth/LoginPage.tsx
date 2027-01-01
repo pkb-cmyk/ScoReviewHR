@@ -108,7 +108,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
   return (
     <div
-      className={MONOCHROME_SIGN_IN ? undefined : "xm-over-scene"}
+      className="xm-over-scene"
       style={{
         ...pageVars,
         position: "relative",
@@ -119,7 +119,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
         fontFamily: 'Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
       }}
     >
-      {!MONOCHROME_SIGN_IN && <ChristmasScene />}
+      <ChristmasScene />
       {/* Top Brand Banner */}
       <header
         style={{
@@ -152,7 +152,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             }}
           >
             SR
-            {!MONOCHROME_SIGN_IN && <SantaHat />}
+            <SantaHat />
           </div>
           <div>
             <div style={{ fontSize: "16px", fontWeight: 700, color: signIn.title, letterSpacing: "-0.02em" }}>
@@ -161,7 +161,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             <div style={{ fontSize: "11px", color: signIn.muted }}>Enterprise System of Intelligence</div>
           </div>
         </div>
-        {!MONOCHROME_SIGN_IN && <HeaderLights />}
+        <HeaderLights />
       </header>
 
       {/* Main Content Form */}
@@ -187,7 +187,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
             padding: "2.25rem 2rem",
           }}
         >
-          {!MONOCHROME_SIGN_IN && <SeasonGreeting />}
+          <SeasonGreeting />
           {/* Card Title & Lock Badge */}
           <div style={{ textAlign: "center", marginBottom: "1.75rem" }}>
             <div
@@ -470,7 +470,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
         </div>
 
         <div style={{ display: "flex", alignItems: "center", gap: "1rem" }}>
-          {!MONOCHROME_SIGN_IN && <SeasonToggle className="xm-toggle" />}
+          <SeasonToggle className="xm-toggle" />
           <span>Hubs: Accra (GH) • London (UK)</span>
         </div>
       </footer>

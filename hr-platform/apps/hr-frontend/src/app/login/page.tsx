@@ -76,7 +76,7 @@ export default function LoginPage() {
 
   return (
     <main
-      className={MONOCHROME_SIGN_IN ? undefined : "xm-over-scene"}
+      className="xm-over-scene"
       style={{
         ...pageVars,
         position: "relative",
@@ -90,9 +90,9 @@ export default function LoginPage() {
         fontFamily: typography.fontFamily,
       }}
     >
-      {!MONOCHROME_SIGN_IN && <ChristmasScene />}
+      <ChristmasScene />
       <div style={{ position: "relative", zIndex: 1, width: "100%", maxWidth: "440px", backgroundColor: colors.surface, border: `1px solid ${signIn.border}`, borderRadius: radii.lg, boxShadow: shadows.lg, padding: "2rem", boxSizing: "border-box" }}>
-        {!MONOCHROME_SIGN_IN && <SeasonGreeting />}
+        <SeasonGreeting />
         {CLIENT_LOGO && (
           <div style={{ display: "flex", justifyContent: "center", marginBottom: "1.25rem" }}>
             <img src={CLIENT_LOGO} alt={CLIENT_NAME || "Client logo"} style={{ maxHeight: "44px", maxWidth: "220px", objectFit: "contain", ...focusStyles.logo }} />
@@ -101,7 +101,7 @@ export default function LoginPage() {
         <div style={{ display: "flex", alignItems: "center", gap: "0.7rem", marginBottom: "1.5rem" }}>
           <div className="xm-mark" style={{ width: "36px", height: "36px", borderRadius: radii.md, backgroundColor: signIn.mark, color: "#ffffff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: "14px" }}>
             SR
-            {!MONOCHROME_SIGN_IN && <SantaHat />}
+            <SantaHat />
           </div>
           <div>
             <div style={{ fontSize: "16px", fontWeight: typography.weights.semibold, color: signIn.title }}>ScoReview HR</div>
@@ -173,7 +173,7 @@ export default function LoginPage() {
           <a href="/?demo=1" style={{ color: signIn.muted, fontWeight: typography.weights.regular, textDecoration: "underline", textUnderlineOffset: "2px" }}>Skip to the demo personas</a>
         </p>
       </div>
-      {!MONOCHROME_SIGN_IN && <SeasonToggle className="xm-toggle xm-toggle-corner" />}
+      <SeasonToggle className="xm-toggle xm-toggle-corner" />
     </main>
   );
 }

@@ -62,7 +62,7 @@ Locally, the same commands run with those secrets as environment variables: `nod
 
 Every site, client instances included, shows a Christmas look (sign-in pages, header and navigation) from 1 December to 6 January, by the reader's own calendar. Each person can hide it from the sign-in page or their profile menu. To keep a client's site plain all year, set `frontend.seasonalTheme` to `"off"` in its instance file and deploy; `"christmas"` keeps it on for a preview. The live site uses the build variable `NEXT_PUBLIC_SEASONAL_THEME` with the same values. A client instance keeps its own brand colours.
 
-Set `frontend.signInStyle` to `"monochrome"` to show a client's public pages (`/login`, `/login/verify` and the demo persona picker) in black, white and grey, with the client's accent on the primary button only. The client's logo is drawn in dark grey there (it needs a white or transparent background), and the Christmas look is left off those pages; the app behind sign-in is not affected. Leave it out for the normal look.
+Set `frontend.signInStyle` to `"monochrome"` to show a client's public pages (`/login`, `/login/verify` and the demo persona picker) in black, white and grey, with the client's accent on the primary button only. The client's logo is drawn in dark grey there (it needs a white or transparent background). The Christmas look still shows on those pages in season, unless `frontend.seasonalTheme` is `"off"`. The app behind sign-in is not affected. Leave it out for the normal look.
 
 ### Cron triggers and the Workers Free plan
 
